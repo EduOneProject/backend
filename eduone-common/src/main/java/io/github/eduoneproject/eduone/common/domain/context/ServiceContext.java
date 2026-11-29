@@ -6,7 +6,6 @@ import org.apache.commons.lang3.StringUtils;
 import tools.jackson.databind.ObjectMapper;
 
 import java.io.Serializable;
-import java.util.Objects;
 
 /**
  * 服务上下文
@@ -32,7 +31,7 @@ public class ServiceContext implements Serializable {
         if (userIdentity == null) {
             return false;
         }
-        return StringUtils.isNotBlank(userIdentity.getUserId()) && !Objects.equals(userIdentity.getUserId(), "-1");
+        return StringUtils.isNotBlank(userIdentity.getUserId());
     }
 
     /**

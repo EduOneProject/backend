@@ -1,5 +1,6 @@
 package io.github.eduoneproject.eduone.common.domain.context;
 
+import io.github.eduoneproject.eduone.common.consts.PrincipalType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,4 +32,9 @@ public class UserIdentity implements Serializable {
      * 用户ID
      */
     private String userId;
+
+    /**
+     * 身份类型
+     */
+    private PrincipalType type;
 }

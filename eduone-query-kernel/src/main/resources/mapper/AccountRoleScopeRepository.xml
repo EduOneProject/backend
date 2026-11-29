@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.eduoneproject.eduone.query.kernel.repository.scope.AccountRoleScopeRepository">
+    <!-- 查询账号所持有角色的数据范围类型 -->
+    <select id="listRoleDataScope" resultType="java.lang.String">
+        SELECT DISTINCT role.`data_scope`
+        FROM bds_account_role accountRole
+                 INNER JOIN bds_role role ON role.`id` = accountRole.`role_id`
+        WHERE accountRole.`account_id` = #{accountId}
+          AND accountRole.`status` = '1'
+          AND (accountRole.`expire_time` IS NULL OR accountRole.`expire_time` > NOW())
+          AND role.`is_deleted` = 0
+          AND role.`status` = '1'
+          AND role.`data_scope` IS NOT NULL
+    </select>
+</mapper>

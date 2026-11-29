@@ -1,6 +1,6 @@
 package io.github.eduoneproject.eduone.business.kernel.security.model;
 
-import io.github.eduoneproject.eduone.business.kernel.security.consts.PrincipalType;
+import io.github.eduoneproject.eduone.common.consts.PrincipalType;
 
 /**
  * 身份标识

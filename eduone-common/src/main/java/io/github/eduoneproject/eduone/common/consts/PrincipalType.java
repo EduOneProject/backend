@@ -1,4 +1,4 @@
-package io.github.eduoneproject.eduone.business.kernel.security.consts;
+package io.github.eduoneproject.eduone.common.consts;
 
 /**
  * 身份类型

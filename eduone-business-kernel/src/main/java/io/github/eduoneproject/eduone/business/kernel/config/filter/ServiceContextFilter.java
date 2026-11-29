@@ -2,6 +2,7 @@ package io.github.eduoneproject.eduone.business.kernel.config.filter;
 
 import io.github.eduoneproject.eduone.business.kernel.service.TokenService;
 import io.github.eduoneproject.eduone.business.kernel.service.model.AccessTokenJwtPayload;
+import io.github.eduoneproject.eduone.common.consts.PrincipalType;
 import io.github.eduoneproject.eduone.common.domain.context.HttpIdentity;
 import io.github.eduoneproject.eduone.common.domain.context.ServiceContext;
 import io.github.eduoneproject.eduone.common.domain.context.ServiceContextLocal;
@@ -42,6 +43,7 @@ public class ServiceContextFilter extends OncePerRequestFilter {
             builder.sessionId(accessTokenJwtPayload.getSessionId());
             builder.userId(accessTokenJwtPayload.getUserId());
             builder.accountId(accessTokenJwtPayload.getAccountId());
+            builder.type(PrincipalType.USER); // 正常从请求进来的都认作是用户类型的
             serviceContext.setUserIdentity(builder.build());
         }
         // http标识信息
