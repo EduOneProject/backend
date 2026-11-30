@@ -1,4 +1,4 @@
-package io.github.eduoneproject.eduone.business.domain.api.account.consts;
+package io.github.eduoneproject.eduone.domain.api.account.consts;
 
 import lombok.Getter;
 

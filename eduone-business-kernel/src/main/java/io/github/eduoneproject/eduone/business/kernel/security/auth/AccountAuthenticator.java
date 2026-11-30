@@ -1,11 +1,11 @@
 package io.github.eduoneproject.eduone.business.kernel.security.auth;
 
 import io.github.eduoneproject.eduone.business.common.consts.BusinessExceptionCode;
-import io.github.eduoneproject.eduone.business.domain.api.account.consts.AccountAuthStatus;
-import io.github.eduoneproject.eduone.business.domain.api.account.consts.AccountStatus;
 import io.github.eduoneproject.eduone.business.kernel.security.model.UserPrincipal;
 import io.github.eduoneproject.eduone.common.consts.CommonExceptionCode;
 import io.github.eduoneproject.eduone.common.exception.BasicRuntimeException;
+import io.github.eduoneproject.eduone.domain.api.account.consts.AccountAuthStatus;
+import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
 import io.github.eduoneproject.eduone.query.contract.UserAccountQueryApi;
 import io.github.eduoneproject.eduone.query.contract.view.AccountAuthView;
 import io.github.eduoneproject.eduone.query.contract.view.AccountView;

@@ -1,4 +1,4 @@
-package io.github.eduoneproject.eduone.business.domain.api.usersession.event;
+package io.github.eduoneproject.eduone.domain.api.usersession.event;
 
 import lombok.Data;
 import org.axonframework.eventsourcing.annotation.EventTag;
@@ -7,12 +7,12 @@ import java.io.Serializable;
 import java.time.OffsetDateTime;
 
 /**
- * 用户会话已创建事件
+ * 用户会话已销毁事件
  *
  * @author summerain0
  */
 @Data
-public class UserSessionCreatedEvent implements Serializable {
+public class UserSessionRevokedEvent implements Serializable {
     /**
      * 会话ID
      */
@@ -20,12 +20,7 @@ public class UserSessionCreatedEvent implements Serializable {
     private String id;
 
     /**
-     * 用户ID
+     * 销毁时间
      */
-    private String userId;
-
-    /**
-     * 激活时间
-     */
-    private OffsetDateTime activeTime;
+    private OffsetDateTime revokeTime;
 }

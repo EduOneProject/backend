@@ -1,4 +1,4 @@
-package io.github.eduoneproject.eduone.business.domain.api.usersession.event.dto;
+package io.github.eduoneproject.eduone.domain.api.usersession.event.dto;
 
 import lombok.Data;
 

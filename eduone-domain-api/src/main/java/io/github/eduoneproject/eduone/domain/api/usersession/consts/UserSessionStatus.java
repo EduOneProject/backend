@@ -1,7 +1,7 @@
-package io.github.eduoneproject.eduone.business.domain.api.usersession.consts;
+package io.github.eduoneproject.eduone.domain.api.usersession.consts;
 
-import io.github.eduoneproject.eduone.business.domain.api.usersession.event.UserSessionCreatedEvent;
-import io.github.eduoneproject.eduone.business.domain.api.usersession.event.UserSessionRevokedEvent;
+import io.github.eduoneproject.eduone.domain.api.usersession.event.UserSessionCreatedEvent;
+import io.github.eduoneproject.eduone.domain.api.usersession.event.UserSessionRevokedEvent;
 import lombok.Getter;
 
 /**

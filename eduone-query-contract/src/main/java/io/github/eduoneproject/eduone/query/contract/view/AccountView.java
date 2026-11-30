@@ -1,6 +1,6 @@
 package io.github.eduoneproject.eduone.query.contract.view;
 
-import io.github.eduoneproject.eduone.business.domain.api.account.consts.AccountStatus;
+import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
 import lombok.Data;
 
 import java.io.Serial;

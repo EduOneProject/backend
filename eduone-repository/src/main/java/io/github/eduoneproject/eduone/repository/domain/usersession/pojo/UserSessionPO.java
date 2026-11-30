@@ -3,6 +3,7 @@ package io.github.eduoneproject.eduone.repository.domain.usersession.pojo;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import io.github.eduoneproject.eduone.domain.api.usersession.consts.UserSessionStatus;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -61,7 +62,7 @@ public class UserSessionPO implements Serializable {
     /**
      * 会话状态
      *
-     * @see io.github.eduoneproject.eduone.business.domain.api.usersession.consts.UserSessionStatus
+     * @see UserSessionStatus
      */
     @TableField("status")
     private String status;
