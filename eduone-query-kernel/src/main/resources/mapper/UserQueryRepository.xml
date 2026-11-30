@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.eduoneproject.eduone.query.kernel.repository.user.UserQueryRepository">
+    <!-- 分页查询用户列表 -->
+    <select id="pageUserList"
+            parameterType="io.github.eduoneproject.eduone.query.kernel.repository.user.param.UserRParam"
+            resultType="io.github.eduoneproject.eduone.query.kernel.repository.user.dto.UserDto">
+        SELECT userTable.`id`              AS 'id',
+               userTable.`user_no`         AS 'userNo',
+               userTable.`person_id`       AS 'personId',
+               userTable.`user_type`       AS 'userType',
+               userTable.`user_name`       AS 'userName',
+               userTable.`avatar`          AS 'avatar',
+               userTable.`status`          AS 'status',
+               userTable.`last_login_time` AS 'lastLoginTime',
+               userTable.`last_login_ip`   AS 'lastLoginIp',
+               userTable.`create_user_id`  AS 'createUserId',
+               userTable.`create_time`     AS 'createTime',
+               userTable.`update_user_id`  AS 'updateUserId',
+               userTable.`update_time`     AS 'updateTime'
+        FROM bds_user userTable
+        <include refid="selectCondition"/>
+        <include refid="orderCondition"/>
+    </select>
+
+    <!-- 查询条件 -->
+    <sql id="selectCondition">
+        <where>
+            userTable.`is_deleted` = 0
+            <!-- 用户ID列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.idList)">
+                AND userTable.`id` IN
+                <foreach item="item" collection="param.idList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <!-- 关联人员ID -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.personId)">
+                AND userTable.`person_id` = #{param.personId}
+            </if>
+            <!-- 用户编号 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userNo)">
+                AND userTable.`user_no` LIKE CONCAT('%', #{param.userNo}, '%')
+            </if>
+            <!-- 用户名 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userName)">
+                AND userTable.`user_name` LIKE CONCAT('%', #{param.userName}, '%')
+            </if>
+            <!-- 用户类型 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userType)">
+                AND userTable.`user_type` = #{param.userType}
+            </if>
+            <!-- 状态 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.status)">
+                AND userTable.`status` = #{param.status}
+            </if>
+            <!-- 数据权限：锚点为创建人 -->
+            <choose>
+                <!-- 全量可见，不追加条件 -->
+                <when test="param.scope != null and param.scope.isAll()"/>
+                <!-- 仅本人创建的数据可见 -->
+                <when test="param.scope != null and param.scope.isSelf()">
+                    AND userTable.`create_user_id` = #{param.currentUserId}
+                </when>
+                <!-- 无可见数据，范围缺失时同样拒绝返回 -->
+                <otherwise>
+                    AND 1 = 0
+                </otherwise>
+            </choose>
+        </where>
+    </sql>
+
+    <!-- 排序条件 -->
+    <sql id="orderCondition">
+        <choose>
+            <when test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(sortList)">
+                <trim prefix="ORDER BY ">
+                    <foreach item="item" collection="sortList" separator=",">
+                        <!-- 用户编号 -->
+                        <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.user.enums.UserSortField@USER_NO">
+                            userTable.`user_no` ${item.direction}
+                        </if>
+                        <!-- 用户名 -->
+                        <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.user.enums.UserSortField@USER_NAME">
+                            userTable.`user_name` ${item.direction}
+                        </if>
+                        <!-- 状态 -->
+                        <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.user.enums.UserSortField@STATUS">
+                            userTable.`status` ${item.direction}
+                        </if>
+                        <!-- 最后登录时间 -->
+                        <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.user.enums.UserSortField@LAST_LOGIN_TIME">
+                            userTable.`last_login_time` ${item.direction}
+                        </if>
+                        <!-- 创建时间 -->
+                        <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.user.enums.UserSortField@CREATE_TIME">
+                            userTable.`create_time` ${item.direction}
+                        </if>
+                    </foreach>
+                    <trim prefix=",">
+                        userTable.`id`
+                    </trim>
+                </trim>
+            </when>
+            <otherwise>
+                ORDER BY userTable.`id`
+            </otherwise>
+        </choose>
+    </sql>
+</mapper>
