@@ -1,5 +1,6 @@
 package io.github.eduoneproject.eduone.domain.api.account.consts;
 
+import io.github.eduoneproject.eduone.domain.api.account.event.*;
 import lombok.Getter;
 
 /**
@@ -9,7 +10,8 @@ import lombok.Getter;
  */
 public enum AccountStatus {
     ACTIVE("ACTIVE", "正常"),
-    INACTIVE("INACTIVE", "禁用");
+    INACTIVE("INACTIVE", "禁用"),
+    LOCKED("LOCKED", "锁定");
 
     /**
      * 状态码
@@ -32,5 +34,30 @@ public enum AccountStatus {
     AccountStatus(String code, String description) {
         this.code = code;
         this.description = description;
+    }
+
+    /**
+     * 投影支持类
+     */
+    public static class Projection {
+        public static AccountStatus of(@SuppressWarnings("unused") AccountCreatedEvent event) {
+            return ACTIVE;
+        }
+
+        public static AccountStatus of(@SuppressWarnings("unused") AccountEnabledEvent event) {
+            return ACTIVE;
+        }
+
+        public static AccountStatus of(@SuppressWarnings("unused") AccountDisabledEvent event) {
+            return INACTIVE;
+        }
+
+        public static AccountStatus of(@SuppressWarnings("unused") AccountLockedEvent event) {
+            return LOCKED;
+        }
+
+        public static AccountStatus of(@SuppressWarnings("unused") AccountUnlockedEvent event) {
+            return ACTIVE;
+        }
     }
 }
