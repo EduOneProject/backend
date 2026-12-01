@@ -70,6 +70,9 @@ public class AccountAuthenticator {
         if (Objects.equals(accountInfoView.getStatus(), AccountStatus.INACTIVE.getCode())) {
             throw new BasicRuntimeException(BusinessExceptionCode.ACCOUNT_INACTIVE.getCode(), BusinessExceptionCode.ACCOUNT_INACTIVE.getDescription());
         }
+        if (Objects.equals(accountInfoView.getStatus(), AccountStatus.LOCKED.getCode())) {
+            throw new BasicRuntimeException(BusinessExceptionCode.ACCOUNT_LOCKED.getCode(), BusinessExceptionCode.ACCOUNT_LOCKED.getDescription());
+        }
 
         UserPrincipal principal = UserPrincipal.of(accountInfoView.getUserId(), accountInfoView.getId());
         return new PrincipalAuthenticationToken(principal, Collections.emptyList());
