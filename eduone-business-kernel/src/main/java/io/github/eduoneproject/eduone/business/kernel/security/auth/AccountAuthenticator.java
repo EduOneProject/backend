@@ -61,6 +61,9 @@ public class AccountAuthenticator {
         if (Objects.equals(accountAuthView.getStatus(), AccountAuthStatus.INACTIVE.getCode())) {
             throw new BasicRuntimeException(BusinessExceptionCode.ACCOUNT_AUTH_INACTIVE.getCode(), BusinessExceptionCode.ACCOUNT_AUTH_INACTIVE.getDescription());
         }
+        if (Objects.equals(accountAuthView.getStatus(), AccountAuthStatus.LOCKED.getCode())) {
+            throw new BasicRuntimeException(BusinessExceptionCode.ACCOUNT_AUTH_LOCKED.getCode(), BusinessExceptionCode.ACCOUNT_AUTH_LOCKED.getDescription());
+        }
 
         AccountView accountInfoView = userAccountQueryApi.getAccountInfoById(accountAuthView.getAccountId());
         if (accountInfoView == null) {

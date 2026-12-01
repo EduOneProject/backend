@@ -26,7 +26,8 @@ public enum BusinessExceptionCode {
     ACCOUNT_PASSWORD_INVALID(500_003_002, "账号密码错误"),
     ACCOUNT_INACTIVE(500_003_003, "账号已禁用"),
     ACCOUNT_AUTH_INACTIVE(500_003_004, "账号认证已禁用"),
-    ACCOUNT_LOCKED(500_003_005, "账号已锁定");
+    ACCOUNT_LOCKED(500_003_005, "账号已锁定"),
+    ACCOUNT_AUTH_LOCKED(500_003_006, "账号认证方式已冻结");
 
     /**
      * 错误码
