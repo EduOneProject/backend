@@ -1,0 +1,64 @@
+package io.github.eduoneproject.eduone.domain.api.person.event;
+
+import io.github.eduoneproject.eduone.domain.api.person.consts.Gender;
+import lombok.Data;
+import org.axonframework.eventsourcing.annotation.EventTag;
+
+import java.io.Serializable;
+import java.time.OffsetDateTime;
+
+/**
+ * 人员已更新事件
+ *
+ * @author summerain0
+ */
+@Data
+public class PersonUpdatedEvent implements Serializable {
+    /**
+     * 人员ID
+     */
+    @EventTag(key = "PersonAgg")
+    private String id;
+
+    /**
+     * 人员编号
+     */
+    private String personNo;
+
+    /**
+     * 真实姓名
+     */
+    private String realName;
+
+    /**
+     * 昵称
+     */
+    private String nickName;
+
+    /**
+     * 性别
+     *
+     * @see Gender
+     */
+    private String gender;
+
+    /**
+     * 手机号
+     */
+    private String mobile;
+
+    /**
+     * 邮箱
+     */
+    private String email;
+
+    /**
+     * 备注
+     */
+    private String remark;
+
+    /**
+     * 更新时间
+     */
+    private OffsetDateTime updateTime;
+}

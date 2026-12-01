@@ -58,12 +58,6 @@ public class UserSessionAgg {
     public UserSessionAgg() {
     }
 
-    /**
-     * 处理创建用户会话命令（创建型命令处理器）
-     *
-     * @param command       创建用户会话命令
-     * @param eventAppender 事件追加器
-     */
     @CommandHandler
     public static void handle(CreateUserSessionCommand command, EventAppender eventAppender) {
         UserSessionCreatedEvent event = new UserSessionCreatedEvent();
@@ -73,12 +67,6 @@ public class UserSessionAgg {
         eventAppender.append(event);
     }
 
-    /**
-     * 处理轮换用户会话令牌命令
-     *
-     * @param command       轮换用户会话令牌命令
-     * @param eventAppender 事件追加器
-     */
     @CommandHandler
     public void handle(RotateUserSessionTokenCommand command, EventAppender eventAppender) {
         UserSessionTokenRotatedEvent event = new UserSessionTokenRotatedEvent();
@@ -88,12 +76,6 @@ public class UserSessionAgg {
         eventAppender.append(event);
     }
 
-    /**
-     * 处理销毁用户会话命令
-     *
-     * @param command       销毁用户会话命令
-     * @param eventAppender 事件追加器
-     */
     @CommandHandler
     public void handle(RevokeUserSessionCommand command, EventAppender eventAppender) {
         UserSessionRevokedEvent event = new UserSessionRevokedEvent();
