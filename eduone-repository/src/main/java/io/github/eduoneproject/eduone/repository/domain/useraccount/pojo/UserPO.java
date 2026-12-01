@@ -42,12 +42,6 @@ public class UserPO implements Serializable {
     private String personId;
 
     /**
-     * 用户类型
-     */
-    @TableField("user_type")
-    private String userType;
-
-    /**
      * 用户名
      */
     @TableField("user_name")
@@ -61,6 +55,8 @@ public class UserPO implements Serializable {
 
     /**
      * 状态
+     *
+     * @see io.github.eduoneproject.eduone.domain.api.user.consts.UserStatus
      */
     @TableField("status")
     private String status;
