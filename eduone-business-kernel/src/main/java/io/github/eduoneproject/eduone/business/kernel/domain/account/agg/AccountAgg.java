@@ -1,6 +1,8 @@
 package io.github.eduoneproject.eduone.business.kernel.domain.account.agg;
 
 import io.github.eduoneproject.eduone.business.kernel.domain.account.command.*;
+import io.github.eduoneproject.eduone.business.kernel.domain.account.dto.AccountAuthDto;
+import io.github.eduoneproject.eduone.domain.api.account.consts.AccountAuthStatus;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountChannel;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
 import io.github.eduoneproject.eduone.domain.api.account.event.*;
@@ -12,9 +14,11 @@ import org.axonframework.messaging.commandhandling.annotation.CommandHandler;
 import org.axonframework.messaging.eventhandling.gateway.EventAppender;
 
 import java.time.OffsetDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
- * 账号聚合根
+ * 账户聚合根
  *
  * @author summerain0
  */
@@ -74,6 +78,11 @@ public class AccountAgg {
      * 是否删除
      */
     private Boolean deleted;
+
+    /**
+     * 账号认证，key为认证ID
+     */
+    private final Map<String, AccountAuthDto> auths = new HashMap<>();
 
     @EntityCreator
     public AccountAgg() {
@@ -143,12 +152,73 @@ public class AccountAgg {
         eventAppender.append(event);
     }
 
+    @CommandHandler
+    public void handle(CreateAccountAuthCommand command, EventAppender eventAppender) {
+        AccountAuthCreatedEvent event = new AccountAuthCreatedEvent();
+        event.setAccountId(command.getAccountId());
+        event.setAuthId(command.getAuthId());
+        event.setAuthType(command.getAuthType());
+        event.setAuthKey(command.getAuthKey());
+        event.setAuthSecret(command.getAuthSecret());
+        event.setFailCount(command.getFailCount());
+        event.setMaxFailCount(command.getMaxFailCount());
+        event.setExpireTime(command.getExpireTime());
+        event.setCreateTime(command.getCreateTime());
+        eventAppender.append(event);
+    }
+
+    @CommandHandler
+    public void handle(RemoveAccountAuthCommand command, EventAppender eventAppender) {
+        AccountAuthRemovedEvent event = new AccountAuthRemovedEvent();
+        event.setAccountId(command.getAccountId());
+        event.setAuthId(command.getAuthId());
+        event.setRemoveTime(command.getRemoveTime());
+        eventAppender.append(event);
+    }
+
+    @CommandHandler
+    public void handle(EnableAccountAuthCommand command, EventAppender eventAppender) {
+        AccountAuthEnabledEvent event = new AccountAuthEnabledEvent();
+        event.setAccountId(command.getAccountId());
+        event.setAuthId(command.getAuthId());
+        event.setEnableTime(command.getEnableTime());
+        eventAppender.append(event);
+    }
+
+    @CommandHandler
+    public void handle(DisableAccountAuthCommand command, EventAppender eventAppender) {
+        AccountAuthDisabledEvent event = new AccountAuthDisabledEvent();
+        event.setAccountId(command.getAccountId());
+        event.setAuthId(command.getAuthId());
+        event.setDisableTime(command.getDisableTime());
+        eventAppender.append(event);
+    }
+
+    @CommandHandler
+    public void handle(LockAccountAuthCommand command, EventAppender eventAppender) {
+        AccountAuthLockedEvent event = new AccountAuthLockedEvent();
+        event.setAccountId(command.getAccountId());
+        event.setAuthId(command.getAuthId());
+        event.setFailCount(command.getFailCount());
+        event.setLockUntil(command.getLockUntil());
+        eventAppender.append(event);
+    }
+
+    @CommandHandler
+    public void handle(UnlockAccountAuthCommand command, EventAppender eventAppender) {
+        AccountAuthUnlockedEvent event = new AccountAuthUnlockedEvent();
+        event.setAccountId(command.getAccountId());
+        event.setAuthId(command.getAuthId());
+        event.setUnlockTime(command.getUnlockTime());
+        eventAppender.append(event);
+    }
+
     @EventSourcingHandler
     public void on(AccountCreatedEvent event) {
         this.id = event.getId();
         this.userId = event.getUserId();
         this.channel = event.getChannel();
-        this.status = event.getStatus();
+        this.status = AccountStatus.Projection.of(event).getCode();
         this.expireTime = event.getExpireTime();
         this.createTime = event.getCreateTime();
         this.updateTime = event.getCreateTime();
@@ -196,5 +266,57 @@ public class AccountAgg {
         this.status = AccountStatus.Projection.of(event).getCode();
         this.lockTime = null;
         this.lockReason = null;
+    }
+
+    @EventSourcingHandler
+    public void on(AccountAuthCreatedEvent event) {
+        AccountAuthDto dto = new AccountAuthDto();
+        dto.setAuthId(event.getAuthId());
+        dto.setAuthType(event.getAuthType());
+        dto.setAuthKey(event.getAuthKey());
+        dto.setAuthSecret(event.getAuthSecret());
+        dto.setFailCount(event.getFailCount());
+        dto.setMaxFailCount(event.getMaxFailCount());
+        dto.setStatus(AccountAuthStatus.Projection.of(event).getCode());
+        dto.setExpireTime(event.getExpireTime());
+        dto.setCreateTime(event.getCreateTime());
+        dto.setUpdateTime(event.getCreateTime());
+        this.auths.put(event.getAuthId(), dto);
+    }
+
+    @EventSourcingHandler
+    public void on(AccountAuthRemovedEvent event) {
+        this.auths.remove(event.getAuthId());
+    }
+
+    @EventSourcingHandler
+    public void on(AccountAuthEnabledEvent event) {
+        AccountAuthDto entity = this.auths.get(event.getAuthId());
+        entity.setStatus(AccountAuthStatus.Projection.of(event).getCode());
+        entity.setUpdateTime(event.getEnableTime());
+    }
+
+    @EventSourcingHandler
+    public void on(AccountAuthDisabledEvent event) {
+        AccountAuthDto entity = this.auths.get(event.getAuthId());
+        entity.setStatus(AccountAuthStatus.Projection.of(event).getCode());
+        entity.setUpdateTime(event.getDisableTime());
+    }
+
+    @EventSourcingHandler
+    public void on(AccountAuthLockedEvent event) {
+        AccountAuthDto entity = this.auths.get(event.getAuthId());
+        entity.setStatus(AccountAuthStatus.Projection.of(event).getCode());
+        entity.setFailCount(event.getFailCount());
+        entity.setLockUntil(event.getLockUntil());
+    }
+
+    @EventSourcingHandler
+    public void on(AccountAuthUnlockedEvent event) {
+        AccountAuthDto entity = this.auths.get(event.getAuthId());
+        entity.setStatus(AccountAuthStatus.Projection.of(event).getCode());
+        entity.setFailCount(0);
+        entity.setLockUntil(null);
+        entity.setUpdateTime(event.getUnlockTime());
     }
 }

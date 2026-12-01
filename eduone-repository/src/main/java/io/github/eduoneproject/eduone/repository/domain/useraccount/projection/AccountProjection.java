@@ -1,16 +1,19 @@
 package io.github.eduoneproject.eduone.repository.domain.useraccount.projection;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import io.github.eduoneproject.eduone.domain.api.account.consts.AccountAuthStatus;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
 import io.github.eduoneproject.eduone.domain.api.account.event.*;
+import io.github.eduoneproject.eduone.repository.domain.useraccount.pojo.AccountAuthPO;
 import io.github.eduoneproject.eduone.repository.domain.useraccount.pojo.AccountPO;
+import io.github.eduoneproject.eduone.repository.domain.useraccount.repository.AccountAuthRepository;
 import io.github.eduoneproject.eduone.repository.domain.useraccount.repository.AccountRepository;
 import lombok.RequiredArgsConstructor;
 import org.axonframework.messaging.eventhandling.annotation.EventHandler;
 import org.springframework.stereotype.Component;
 
 /**
- * 账号投影
+ * 账户投影
  *
  * @author summerain0
  */
@@ -18,6 +21,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class AccountProjection {
     private final AccountRepository accountRepository;
+    private final AccountAuthRepository accountAuthRepository;
 
     @EventHandler
     public void on(AccountCreatedEvent event) {
@@ -86,5 +90,66 @@ public class AccountProjection {
         updateWrapper.set(AccountPO::getLockTime, null);
         updateWrapper.set(AccountPO::getLockReason, null);
         accountRepository.update(updateWrapper);
+    }
+
+    @EventHandler
+    public void on(AccountAuthCreatedEvent event) {
+        AccountAuthPO entity = new AccountAuthPO();
+        entity.setId(event.getAuthId());
+        entity.setAccountId(event.getAccountId());
+        entity.setAuthType(event.getAuthType());
+        entity.setAuthKey(event.getAuthKey());
+        entity.setAuthSecret(event.getAuthSecret());
+        entity.setFailCount(event.getFailCount());
+        entity.setMaxFailCount(event.getMaxFailCount());
+        entity.setStatus(AccountAuthStatus.Projection.of(event).getCode());
+        entity.setExpireTime(event.getExpireTime());
+        entity.setCreateTime(event.getCreateTime());
+        entity.setUpdateTime(event.getCreateTime());
+        accountAuthRepository.insert(entity);
+    }
+
+    @EventHandler
+    public void on(AccountAuthRemovedEvent event) {
+        accountAuthRepository.deleteById(event.getAuthId());
+    }
+
+    @EventHandler
+    public void on(AccountAuthEnabledEvent event) {
+        AccountAuthPO entity = new AccountAuthPO();
+        entity.setId(event.getAuthId());
+        entity.setStatus(AccountAuthStatus.Projection.of(event).getCode());
+        entity.setUpdateTime(event.getEnableTime());
+        accountAuthRepository.updateById(entity);
+    }
+
+    @EventHandler
+    public void on(AccountAuthDisabledEvent event) {
+        AccountAuthPO entity = new AccountAuthPO();
+        entity.setId(event.getAuthId());
+        entity.setStatus(AccountAuthStatus.Projection.of(event).getCode());
+        entity.setUpdateTime(event.getDisableTime());
+        accountAuthRepository.updateById(entity);
+    }
+
+    @EventHandler
+    public void on(AccountAuthLockedEvent event) {
+        AccountAuthPO entity = new AccountAuthPO();
+        entity.setId(event.getAuthId());
+        entity.setStatus(AccountAuthStatus.Projection.of(event).getCode());
+        entity.setFailCount(event.getFailCount());
+        entity.setLockUntil(event.getLockUntil());
+        accountAuthRepository.updateById(entity);
+    }
+
+    @EventHandler
+    public void on(AccountAuthUnlockedEvent event) {
+        LambdaUpdateWrapper<AccountAuthPO> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(AccountAuthPO::getId, event.getAuthId());
+        updateWrapper.set(AccountAuthPO::getStatus, AccountAuthStatus.Projection.of(event).getCode());
+        updateWrapper.set(AccountAuthPO::getFailCount, 0);
+        updateWrapper.set(AccountAuthPO::getLockUntil, null);
+        updateWrapper.set(AccountAuthPO::getUpdateTime, event.getUnlockTime());
+        accountAuthRepository.update(updateWrapper);
     }
 }
