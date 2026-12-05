@@ -13,18 +13,18 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Data
-@Command(routingKey = "accountId")
+@Command(routingKey = "authId")
 public class RemoveAccountAuthCommand implements Serializable {
-    /**
-     * 账号ID
-     */
-    @TargetEntityId
-    private String accountId;
-
     /**
      * 认证ID
      */
+    @TargetEntityId
     private String authId;
+
+    /**
+     * 账号ID
+     */
+    private String accountId;
 
     /**
      * 移除时间

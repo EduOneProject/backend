@@ -14,15 +14,15 @@ import java.time.OffsetDateTime;
 @Data
 public class AccountAuthUnlockedEvent implements Serializable {
     /**
-     * 账号ID
-     */
-    @EventTag(key = "AccountAgg")
-    private String accountId;
-
-    /**
      * 认证ID
      */
+    @EventTag(key = "AccountAuthAgg")
     private String authId;
+
+    /**
+     * 账号ID
+     */
+    private String accountId;
 
     /**
      * 解锁时间
