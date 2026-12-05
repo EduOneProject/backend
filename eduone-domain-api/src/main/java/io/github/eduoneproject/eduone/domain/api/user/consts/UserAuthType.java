@@ -1,13 +1,13 @@
-package io.github.eduoneproject.eduone.domain.api.account.consts;
+package io.github.eduoneproject.eduone.domain.api.user.consts;
 
 import lombok.Getter;
 
 /**
- * 账号认证类型
+ * 用户认证类型
  *
  * @author summerain0
  */
-public enum AccountAuthType {
+public enum UserAuthType {
     /**
      * 密码
      */
@@ -43,7 +43,7 @@ public enum AccountAuthType {
      * @param code        编码
      * @param description 描述
      */
-    AccountAuthType(String code, String description) {
+    UserAuthType(String code, String description) {
         this.code = code;
         this.description = description;
     }

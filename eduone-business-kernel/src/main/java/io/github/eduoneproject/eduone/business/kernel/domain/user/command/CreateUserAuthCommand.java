@@ -1,6 +1,6 @@
-package io.github.eduoneproject.eduone.business.kernel.domain.account.command;
+package io.github.eduoneproject.eduone.business.kernel.domain.user.command;
 
-import io.github.eduoneproject.eduone.domain.api.account.consts.AccountAuthType;
+import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthType;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.Setter;
@@ -12,13 +12,13 @@ import java.io.Serializable;
 import java.time.OffsetDateTime;
 
 /**
- * 创建账号认证命令
+ * 创建用户认证命令
  *
  * @author summerain0
  */
 @Data
 @Command(routingKey = "authId")
-public class CreateAccountAuthCommand implements Serializable {
+public class CreateUserAuthCommand implements Serializable {
     /**
      * 认证ID
      */
@@ -27,14 +27,14 @@ public class CreateAccountAuthCommand implements Serializable {
     private String authId;
 
     /**
-     * 账号ID
+     * 用户ID
      */
-    private String accountId;
+    private String userId;
 
     /**
      * 认证类型
      *
-     * @see AccountAuthType
+     * @see UserAuthType
      */
     private String authType;
 

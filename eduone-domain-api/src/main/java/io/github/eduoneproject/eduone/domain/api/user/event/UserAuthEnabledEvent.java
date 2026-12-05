@@ -1,4 +1,4 @@
-package io.github.eduoneproject.eduone.domain.api.account.event;
+package io.github.eduoneproject.eduone.domain.api.user.event;
 
 import lombok.Data;
 import org.axonframework.eventsourcing.annotation.EventTag;
@@ -7,22 +7,22 @@ import java.io.Serializable;
 import java.time.OffsetDateTime;
 
 /**
- * 账号认证已启用事件
+ * 用户认证已启用事件
  *
  * @author summerain0
  */
 @Data
-public class AccountAuthEnabledEvent implements Serializable {
+public class UserAuthEnabledEvent implements Serializable {
     /**
      * 认证ID
      */
-    @EventTag(key = "AccountAuthAgg")
+    @EventTag(key = "UserAuthAgg")
     private String authId;
 
     /**
-     * 账号ID
+     * 用户ID
      */
-    private String accountId;
+    private String userId;
 
     /**
      * 启用时间

@@ -1,20 +1,20 @@
 package io.github.eduoneproject.eduone.query.contract.adapter.assembler;
 
-import io.github.eduoneproject.eduone.query.contract.view.AccountAuthView;
-import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.AccountAuthModel;
+import io.github.eduoneproject.eduone.query.contract.view.UserAuthView;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAuthModel;
 
 /**
- * 账号认证信息模型组装器
+ * 用户认证信息模型组装器
  *
  * @author summerain0
  */
-public class AccountAuthAdapterAssembler {
-    public static AccountAuthView assemble(AccountAuthModel model) {
+public class UserAuthAdapterAssembler {
+    public static UserAuthView assemble(UserAuthModel model) {
         if (model == null) {
             return null;
         }
-        AccountAuthView view = new AccountAuthView();
-        view.setAccountId(model.getAccountId());
+        UserAuthView view = new UserAuthView();
+        view.setUserId(model.getUserId());
         view.setAuthType(model.getAuthType());
         view.setAuthKey(model.getAuthKey());
         view.setAuthSecret(model.getAuthSecret());

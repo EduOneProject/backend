@@ -1,4 +1,4 @@
-package io.github.eduoneproject.eduone.business.kernel.domain.account.command;
+package io.github.eduoneproject.eduone.business.kernel.domain.user.command;
 
 import lombok.Data;
 import org.axonframework.messaging.commandhandling.annotation.Command;
@@ -8,13 +8,13 @@ import java.io.Serializable;
 import java.time.OffsetDateTime;
 
 /**
- * 禁用账号认证命令
+ * 解锁用户认证命令
  *
  * @author summerain0
  */
 @Data
 @Command(routingKey = "authId")
-public class DisableAccountAuthCommand implements Serializable {
+public class UnlockUserAuthCommand implements Serializable {
     /**
      * 认证ID
      */
@@ -22,12 +22,12 @@ public class DisableAccountAuthCommand implements Serializable {
     private String authId;
 
     /**
-     * 账号ID
+     * 用户ID
      */
-    private String accountId;
+    private String userId;
 
     /**
-     * 禁用时间
+     * 解锁时间
      */
-    private OffsetDateTime disableTime;
+    private OffsetDateTime unlockTime;
 }

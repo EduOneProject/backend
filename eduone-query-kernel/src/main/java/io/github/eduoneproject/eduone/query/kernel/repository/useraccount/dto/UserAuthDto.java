@@ -1,4 +1,4 @@
-package io.github.eduoneproject.eduone.query.contract.view;
+package io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto;
 
 import lombok.Data;
 
@@ -7,19 +7,19 @@ import java.io.Serializable;
 import java.time.OffsetDateTime;
 
 /**
- * 账号认证信息
+ * 用户认证信息
  *
  * @author summerain0
  */
 @Data
-public class AccountAuthView implements Serializable {
+public class UserAuthDto implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
     /**
-     * 账号ID
+     * 用户ID
      */
-    private String accountId;
+    private String userId;
 
     /**
      * 认证类型

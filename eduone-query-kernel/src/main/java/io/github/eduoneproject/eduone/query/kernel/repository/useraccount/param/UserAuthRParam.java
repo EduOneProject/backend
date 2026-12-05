@@ -7,19 +7,19 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * 账号认证信息查询条件
+ * 用户认证信息查询条件
  *
  * @author summerain0
  */
 @Data
-public class AccountAuthRParam implements Serializable {
+public class UserAuthRParam implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
     /**
-     * 账号ID列表
+     * 用户ID列表
      */
-    private List<String> accountIdList;
+    private List<String> userIdList;
 
     /**
      * 认证类型

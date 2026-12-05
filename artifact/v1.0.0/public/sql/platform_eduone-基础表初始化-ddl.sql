@@ -167,10 +167,10 @@ CREATE TABLE `bds_account_role`
     PRIMARY KEY (`id`)
 ) ENGINE = InnoDB COMMENT ='账号角色关联表';
 
-CREATE TABLE `bds_account_auth`
+CREATE TABLE `bds_user_auth`
 (
     `id`             varchar(32) NOT NULL COMMENT '主键',
-    `account_id`     varchar(32)  DEFAULT NULL COMMENT '账号ID',
+    `user_id`        varchar(32)  DEFAULT NULL COMMENT '用户ID',
     `auth_type`      varchar(32)  DEFAULT NULL COMMENT '认证类型',
     `auth_key`       varchar(128) DEFAULT NULL COMMENT '认证标识',
     `auth_secret`    varchar(255) DEFAULT NULL COMMENT '认证凭据',
@@ -184,7 +184,7 @@ CREATE TABLE `bds_account_auth`
     `create_time`    datetime(3)  DEFAULT NULL COMMENT '创建时间',
     `update_time`    datetime(3)  DEFAULT NULL COMMENT '更新时间',
     PRIMARY KEY (`id`)
-) ENGINE = InnoDB COMMENT ='账号认证信息表';
+) ENGINE = InnoDB COMMENT ='用户认证信息表';
 
 CREATE TABLE `bds_auth_refresh_tokens`
 (

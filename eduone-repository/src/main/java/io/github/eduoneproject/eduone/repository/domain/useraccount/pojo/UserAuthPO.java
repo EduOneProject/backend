@@ -11,14 +11,14 @@ import java.io.Serializable;
 import java.time.OffsetDateTime;
 
 /**
- * 账号认证信息表
+ * 用户认证信息表
  *
  * @author summerain0
  */
 @Data
 @Accessors(chain = true)
-@TableName("bds_account_auth")
-public class AccountAuthPO implements Serializable {
+@TableName("bds_user_auth")
+public class UserAuthPO implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
 
@@ -29,10 +29,10 @@ public class AccountAuthPO implements Serializable {
     private String id;
 
     /**
-     * 账号ID
+     * 用户ID
      */
-    @TableField("account_id")
-    private String accountId;
+    @TableField("user_id")
+    private String userId;
 
     /**
      * 认证类型

@@ -1,7 +1,8 @@
 package io.github.eduoneproject.eduone.query.kernel.service.useraccount;
 
-import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.AccountAuthModel;
+import io.github.eduoneproject.eduone.query.kernel.service.user.model.UserModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.AccountModel;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAuthModel;
 
 /**
  * 用户账户信息查询接口服务
@@ -10,12 +11,12 @@ import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.Acc
  */
 public interface UserAccountQueryService {
     /**
-     * 根据认证标识获取账户认证信息
+     * 根据认证标识获取用户认证信息
      *
      * @param authKey 认证标识
-     * @return 账户认证信息
+     * @return 用户认证信息
      */
-    AccountAuthModel getUniqueAccountAuthInfo(String authKey);
+    UserAuthModel getUniqueUserAuthInfo(String authKey);
 
     /**
      * 根据账户ID获取账户信息
@@ -24,4 +25,20 @@ public interface UserAccountQueryService {
      * @return 账户信息
      */
     AccountModel getAccountInfo(String accountId);
+
+    /**
+     * 根据用户ID获取账户信息
+     *
+     * @param userId 用户ID
+     * @return 账户信息
+     */
+    AccountModel getAccountInfoByUserId(String userId);
+
+    /**
+     * 根据用户ID获取用户信息
+     *
+     * @param userId 用户ID
+     * @return 用户信息
+     */
+    UserModel getUserInfo(String userId);
 }

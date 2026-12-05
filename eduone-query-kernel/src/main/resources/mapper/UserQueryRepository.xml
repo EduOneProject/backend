@@ -23,6 +23,27 @@
         <include refid="orderCondition"/>
     </select>
 
+    <!-- 根据用户ID查询用户信息 -->
+    <select id="getUserInfoById"
+            resultType="io.github.eduoneproject.eduone.query.kernel.repository.user.dto.UserDto">
+        SELECT userTable.`id`              AS 'id',
+               userTable.`user_no`         AS 'userNo',
+               userTable.`person_id`       AS 'personId',
+               userTable.`user_type`       AS 'userType',
+               userTable.`user_name`       AS 'userName',
+               userTable.`avatar`          AS 'avatar',
+               userTable.`status`          AS 'status',
+               userTable.`last_login_time` AS 'lastLoginTime',
+               userTable.`last_login_ip`   AS 'lastLoginIp',
+               userTable.`create_user_id`  AS 'createUserId',
+               userTable.`create_time`     AS 'createTime',
+               userTable.`update_user_id`  AS 'updateUserId',
+               userTable.`update_time`     AS 'updateTime'
+        FROM bds_user userTable
+        WHERE userTable.`id` = #{id}
+          AND userTable.`is_deleted` = 0
+    </select>
+
     <!-- 查询条件 -->
     <sql id="selectCondition">
         <where>

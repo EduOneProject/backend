@@ -1,20 +1,20 @@
 package io.github.eduoneproject.eduone.query.kernel.service.useraccount.assembler;
 
-import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.AccountAuthDto;
-import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.AccountAuthModel;
+import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.UserAuthDto;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAuthModel;
 
 /**
- * 账号认证信息模型组装器
+ * 用户认证信息模型组装器
  *
  * @author summerain0
  */
-public class AccountAuthAssembler {
-    public static AccountAuthModel assemble(AccountAuthDto dto) {
+public class UserAuthAssembler {
+    public static UserAuthModel assemble(UserAuthDto dto) {
         if (dto == null) {
             return null;
         }
-        AccountAuthModel model = new AccountAuthModel();
-        model.setAccountId(dto.getAccountId());
+        UserAuthModel model = new UserAuthModel();
+        model.setUserId(dto.getUserId());
         model.setAuthType(dto.getAuthType());
         model.setAuthKey(dto.getAuthKey());
         model.setAuthSecret(dto.getAuthSecret());

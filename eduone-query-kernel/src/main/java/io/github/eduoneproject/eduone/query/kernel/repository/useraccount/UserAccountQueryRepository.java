@@ -1,8 +1,8 @@
 package io.github.eduoneproject.eduone.query.kernel.repository.useraccount;
 
-import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.AccountAuthDto;
 import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.AccountDto;
-import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.AccountAuthRParam;
+import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.UserAuthDto;
+import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.UserAuthRParam;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -15,12 +15,12 @@ import java.util.List;
 @Mapper
 public interface UserAccountQueryRepository {
     /**
-     * 根据条件查询账户授权信息
+     * 根据条件查询用户认证信息
      *
      * @param param 查询条件
-     * @return 账户授权信息列表
+     * @return 用户认证信息列表
      */
-    List<AccountAuthDto> listAccountAuth(AccountAuthRParam param);
+    List<UserAuthDto> listUserAuth(UserAuthRParam param);
 
     /**
      * 根据ID查询账户信息
@@ -29,4 +29,12 @@ public interface UserAccountQueryRepository {
      * @return 账户信息
      */
     AccountDto getAccountInfoById(String id);
+
+    /**
+     * 根据用户ID查询账户信息
+     *
+     * @param userId 用户ID
+     * @return 账户信息
+     */
+    AccountDto getAccountInfoByUserId(String userId);
 }

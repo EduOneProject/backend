@@ -2,12 +2,15 @@ package io.github.eduoneproject.eduone.query.contract.adapter.impl;
 
 import io.github.eduoneproject.eduone.query.contract.UserAccountQueryApi;
 import io.github.eduoneproject.eduone.query.contract.adapter.assembler.AccountAdapterAssembler;
-import io.github.eduoneproject.eduone.query.contract.adapter.assembler.AccountAuthAdapterAssembler;
-import io.github.eduoneproject.eduone.query.contract.view.AccountAuthView;
+import io.github.eduoneproject.eduone.query.contract.adapter.assembler.UserAdapterAssembler;
+import io.github.eduoneproject.eduone.query.contract.adapter.assembler.UserAuthAdapterAssembler;
 import io.github.eduoneproject.eduone.query.contract.view.AccountView;
+import io.github.eduoneproject.eduone.query.contract.view.UserAuthView;
+import io.github.eduoneproject.eduone.query.contract.view.UserView;
+import io.github.eduoneproject.eduone.query.kernel.service.user.model.UserModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.UserAccountQueryService;
-import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.AccountAuthModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.AccountModel;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAuthModel;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -23,12 +26,12 @@ public class UserAccountQueryApiImpl implements UserAccountQueryApi {
     private final UserAccountQueryService userAccountQueryService;
 
     @Override
-    public AccountAuthView getUniqueAccountAuthInfo(String authKey) {
+    public UserAuthView getUniqueUserAuthInfo(String authKey) {
         if (StringUtils.isBlank(authKey)) {
             return null;
         }
-        AccountAuthModel model = userAccountQueryService.getUniqueAccountAuthInfo(authKey);
-        return AccountAuthAdapterAssembler.assemble(model);
+        UserAuthModel model = userAccountQueryService.getUniqueUserAuthInfo(authKey);
+        return UserAuthAdapterAssembler.assemble(model);
     }
 
     @Override
@@ -38,5 +41,23 @@ public class UserAccountQueryApiImpl implements UserAccountQueryApi {
         }
         AccountModel model = userAccountQueryService.getAccountInfo(accountId);
         return AccountAdapterAssembler.assemble(model);
+    }
+
+    @Override
+    public AccountView getAccountInfoByUserId(String userId) {
+        if (StringUtils.isBlank(userId)) {
+            return null;
+        }
+        AccountModel model = userAccountQueryService.getAccountInfoByUserId(userId);
+        return AccountAdapterAssembler.assemble(model);
+    }
+
+    @Override
+    public UserView getUserInfoById(String userId) {
+        if (StringUtils.isBlank(userId)) {
+            return null;
+        }
+        UserModel model = userAccountQueryService.getUserInfo(userId);
+        return UserAdapterAssembler.assemble(model);
     }
 }

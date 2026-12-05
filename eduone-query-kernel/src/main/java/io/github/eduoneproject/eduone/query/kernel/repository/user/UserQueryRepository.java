@@ -25,4 +25,12 @@ public interface UserQueryRepository {
      * @return 用户分页列表
      */
     Page<UserDto> pageUserList(IPage<UserDto> page, UserRParam param, List<UserSortParam> sortList);
+
+    /**
+     * 根据用户ID查询用户信息
+     *
+     * @param id 用户ID
+     * @return 用户信息
+     */
+    UserDto getUserInfoById(String id);
 }

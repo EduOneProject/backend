@@ -1,18 +1,18 @@
-package io.github.eduoneproject.eduone.business.kernel.domain.account.agg;
+package io.github.eduoneproject.eduone.business.kernel.domain.user.agg;
 
-import io.github.eduoneproject.eduone.business.kernel.domain.account.command.CreateAccountAuthCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.account.command.DisableAccountAuthCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.account.command.EnableAccountAuthCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.account.command.LockAccountAuthCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.account.command.RemoveAccountAuthCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.account.command.UnlockAccountAuthCommand;
-import io.github.eduoneproject.eduone.domain.api.account.consts.AccountAuthStatus;
-import io.github.eduoneproject.eduone.domain.api.account.event.AccountAuthCreatedEvent;
-import io.github.eduoneproject.eduone.domain.api.account.event.AccountAuthDisabledEvent;
-import io.github.eduoneproject.eduone.domain.api.account.event.AccountAuthEnabledEvent;
-import io.github.eduoneproject.eduone.domain.api.account.event.AccountAuthLockedEvent;
-import io.github.eduoneproject.eduone.domain.api.account.event.AccountAuthRemovedEvent;
-import io.github.eduoneproject.eduone.domain.api.account.event.AccountAuthUnlockedEvent;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.CreateUserAuthCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.DisableUserAuthCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.EnableUserAuthCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.LockUserAuthCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.RemoveUserAuthCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.UnlockUserAuthCommand;
+import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthStatus;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthCreatedEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthDisabledEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthEnabledEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthLockedEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthRemovedEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUnlockedEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.eventsourcing.annotation.EventSourcingHandler;
 import org.axonframework.eventsourcing.annotation.reflection.EntityCreator;
@@ -23,27 +23,27 @@ import org.axonframework.messaging.eventhandling.gateway.EventAppender;
 import java.time.OffsetDateTime;
 
 /**
- * 账号认证聚合根
+ * 用户认证聚合根
  *
  * @author summerain0
  */
 @Slf4j
-@EventSourced(tagKey = "AccountAuthAgg")
-public class AccountAuthAgg {
+@EventSourced(tagKey = "UserAuthAgg")
+public class UserAuthAgg {
     /**
      * 认证ID，由认证标识哈希计算得到
      */
     private String authId;
 
     /**
-     * 账号ID
+     * 用户ID
      */
-    private String accountId;
+    private String userId;
 
     /**
      * 认证类型
      *
-     * @see io.github.eduoneproject.eduone.domain.api.account.consts.AccountAuthType
+     * @see io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthType
      */
     private String authType;
 
@@ -75,7 +75,7 @@ public class AccountAuthAgg {
     /**
      * 状态
      *
-     * @see AccountAuthStatus
+     * @see UserAuthStatus
      */
     private String status;
 
@@ -100,14 +100,14 @@ public class AccountAuthAgg {
     private Boolean removed;
 
     @EntityCreator
-    public AccountAuthAgg() {
+    public UserAuthAgg() {
     }
 
     @CommandHandler
-    public static void handle(CreateAccountAuthCommand command, EventAppender eventAppender) {
-        AccountAuthCreatedEvent event = new AccountAuthCreatedEvent();
+    public static void handle(CreateUserAuthCommand command, EventAppender eventAppender) {
+        UserAuthCreatedEvent event = new UserAuthCreatedEvent();
         event.setAuthId(command.getAuthId());
-        event.setAccountId(command.getAccountId());
+        event.setUserId(command.getUserId());
         event.setAuthType(command.getAuthType());
         event.setAuthKey(command.getAuthKey());
         event.setAuthSecret(command.getAuthSecret());
@@ -119,61 +119,61 @@ public class AccountAuthAgg {
     }
 
     @CommandHandler
-    public void handle(RemoveAccountAuthCommand command, EventAppender eventAppender) {
-        AccountAuthRemovedEvent event = new AccountAuthRemovedEvent();
+    public void handle(RemoveUserAuthCommand command, EventAppender eventAppender) {
+        UserAuthRemovedEvent event = new UserAuthRemovedEvent();
         event.setAuthId(command.getAuthId());
-        event.setAccountId(command.getAccountId());
+        event.setUserId(command.getUserId());
         event.setRemoveTime(command.getRemoveTime());
         eventAppender.append(event);
     }
 
     @CommandHandler
-    public void handle(EnableAccountAuthCommand command, EventAppender eventAppender) {
-        AccountAuthEnabledEvent event = new AccountAuthEnabledEvent();
+    public void handle(EnableUserAuthCommand command, EventAppender eventAppender) {
+        UserAuthEnabledEvent event = new UserAuthEnabledEvent();
         event.setAuthId(command.getAuthId());
-        event.setAccountId(command.getAccountId());
+        event.setUserId(command.getUserId());
         event.setEnableTime(command.getEnableTime());
         eventAppender.append(event);
     }
 
     @CommandHandler
-    public void handle(DisableAccountAuthCommand command, EventAppender eventAppender) {
-        AccountAuthDisabledEvent event = new AccountAuthDisabledEvent();
+    public void handle(DisableUserAuthCommand command, EventAppender eventAppender) {
+        UserAuthDisabledEvent event = new UserAuthDisabledEvent();
         event.setAuthId(command.getAuthId());
-        event.setAccountId(command.getAccountId());
+        event.setUserId(command.getUserId());
         event.setDisableTime(command.getDisableTime());
         eventAppender.append(event);
     }
 
     @CommandHandler
-    public void handle(LockAccountAuthCommand command, EventAppender eventAppender) {
-        AccountAuthLockedEvent event = new AccountAuthLockedEvent();
+    public void handle(LockUserAuthCommand command, EventAppender eventAppender) {
+        UserAuthLockedEvent event = new UserAuthLockedEvent();
         event.setAuthId(command.getAuthId());
-        event.setAccountId(command.getAccountId());
+        event.setUserId(command.getUserId());
         event.setFailCount(command.getFailCount());
         event.setLockUntil(command.getLockUntil());
         eventAppender.append(event);
     }
 
     @CommandHandler
-    public void handle(UnlockAccountAuthCommand command, EventAppender eventAppender) {
-        AccountAuthUnlockedEvent event = new AccountAuthUnlockedEvent();
+    public void handle(UnlockUserAuthCommand command, EventAppender eventAppender) {
+        UserAuthUnlockedEvent event = new UserAuthUnlockedEvent();
         event.setAuthId(command.getAuthId());
-        event.setAccountId(command.getAccountId());
+        event.setUserId(command.getUserId());
         event.setUnlockTime(command.getUnlockTime());
         eventAppender.append(event);
     }
 
     @EventSourcingHandler
-    public void on(AccountAuthCreatedEvent event) {
+    public void on(UserAuthCreatedEvent event) {
         this.authId = event.getAuthId();
-        this.accountId = event.getAccountId();
+        this.userId = event.getUserId();
         this.authType = event.getAuthType();
         this.authKey = event.getAuthKey();
         this.authSecret = event.getAuthSecret();
         this.failCount = event.getFailCount();
         this.maxFailCount = event.getMaxFailCount();
-        this.status = AccountAuthStatus.Projection.of(event).getCode();
+        this.status = UserAuthStatus.Projection.of(event).getCode();
         this.expireTime = event.getExpireTime();
         this.createTime = event.getCreateTime();
         this.updateTime = event.getCreateTime();
@@ -181,38 +181,38 @@ public class AccountAuthAgg {
     }
 
     @EventSourcingHandler
-    public void on(AccountAuthRemovedEvent event) {
+    public void on(UserAuthRemovedEvent event) {
         this.authId = event.getAuthId();
-        this.accountId = event.getAccountId();
+        this.userId = event.getUserId();
         this.removed = true;
     }
 
     @EventSourcingHandler
-    public void on(AccountAuthEnabledEvent event) {
+    public void on(UserAuthEnabledEvent event) {
         this.authId = event.getAuthId();
-        this.status = AccountAuthStatus.Projection.of(event).getCode();
+        this.status = UserAuthStatus.Projection.of(event).getCode();
         this.updateTime = event.getEnableTime();
     }
 
     @EventSourcingHandler
-    public void on(AccountAuthDisabledEvent event) {
+    public void on(UserAuthDisabledEvent event) {
         this.authId = event.getAuthId();
-        this.status = AccountAuthStatus.Projection.of(event).getCode();
+        this.status = UserAuthStatus.Projection.of(event).getCode();
         this.updateTime = event.getDisableTime();
     }
 
     @EventSourcingHandler
-    public void on(AccountAuthLockedEvent event) {
+    public void on(UserAuthLockedEvent event) {
         this.authId = event.getAuthId();
-        this.status = AccountAuthStatus.Projection.of(event).getCode();
+        this.status = UserAuthStatus.Projection.of(event).getCode();
         this.failCount = event.getFailCount();
         this.lockUntil = event.getLockUntil();
     }
 
     @EventSourcingHandler
-    public void on(AccountAuthUnlockedEvent event) {
+    public void on(UserAuthUnlockedEvent event) {
         this.authId = event.getAuthId();
-        this.status = AccountAuthStatus.Projection.of(event).getCode();
+        this.status = UserAuthStatus.Projection.of(event).getCode();
         this.failCount = 0;
         this.lockUntil = null;
         this.updateTime = event.getUnlockTime();

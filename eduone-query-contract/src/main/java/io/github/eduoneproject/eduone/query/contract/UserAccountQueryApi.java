@@ -1,7 +1,8 @@
 package io.github.eduoneproject.eduone.query.contract;
 
-import io.github.eduoneproject.eduone.query.contract.view.AccountAuthView;
 import io.github.eduoneproject.eduone.query.contract.view.AccountView;
+import io.github.eduoneproject.eduone.query.contract.view.UserAuthView;
+import io.github.eduoneproject.eduone.query.contract.view.UserView;
 
 /**
  * 用户账户信息查询接口
@@ -10,12 +11,12 @@ import io.github.eduoneproject.eduone.query.contract.view.AccountView;
  */
 public interface UserAccountQueryApi {
     /**
-     * 根据认证标识获取唯一账户认证信息
+     * 根据认证标识获取唯一用户认证信息
      *
      * @param authKey 认证标识
-     * @return 账户认证信息
+     * @return 用户认证信息
      */
-    AccountAuthView getUniqueAccountAuthInfo(String authKey);
+    UserAuthView getUniqueUserAuthInfo(String authKey);
 
     /**
      * 根据账户ID获取账户信息
@@ -24,4 +25,20 @@ public interface UserAccountQueryApi {
      * @return 账户信息
      */
     AccountView getAccountInfoById(String accountId);
+
+    /**
+     * 根据用户ID获取账户信息
+     *
+     * @param userId 用户ID
+     * @return 账户信息
+     */
+    AccountView getAccountInfoByUserId(String userId);
+
+    /**
+     * 根据用户ID获取用户信息
+     *
+     * @param userId 用户ID
+     * @return 用户信息
+     */
+    UserView getUserInfoById(String userId);
 }

@@ -5,7 +5,7 @@ import io.github.eduoneproject.eduone.business.kernel.appservice.AuthAppService;
 import io.github.eduoneproject.eduone.business.kernel.domain.usersession.command.CreateUserSessionCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.usersession.command.RevokeUserSessionCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.usersession.command.RotateUserSessionTokenCommand;
-import io.github.eduoneproject.eduone.business.kernel.security.auth.AccountAuthenticator;
+import io.github.eduoneproject.eduone.business.kernel.security.auth.UserAuthenticator;
 import io.github.eduoneproject.eduone.business.kernel.security.model.Principal;
 import io.github.eduoneproject.eduone.business.kernel.service.TokenService;
 import io.github.eduoneproject.eduone.business.kernel.service.model.LoginSuccessResult;
@@ -34,7 +34,7 @@ import java.time.OffsetDateTime;
 @RequiredArgsConstructor
 @Service
 public class AuthAppServiceImpl implements AuthAppService {
-    private final AccountAuthenticator accountAuthenticator;
+    private final UserAuthenticator userAuthenticator;
     private final TokenService tokenService;
     private final CommandGateway commandGateway;
     private final ExpirationConfig expirationConfig;
@@ -44,7 +44,7 @@ public class AuthAppServiceImpl implements AuthAppService {
         if (StringUtils.isBlank(param.getAccount()) || StringUtils.isBlank(param.getPassword())) {
             throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "账号或密码为空");
         }
-        Authentication authenticate = accountAuthenticator.authenticate(param.getAccount(), param.getPassword());
+        Authentication authenticate = userAuthenticator.authenticate(param.getAccount(), param.getPassword());
         Principal principal = (Principal) authenticate.getPrincipal();
         if (principal == null) {
             log.error("认证失败，principal为空");
