@@ -61,10 +61,10 @@ public class UserAuthenticator {
         }
         // 检查用户认证状态
         if (Objects.equals(userAuthView.getStatus(), UserAuthStatus.INACTIVE.getCode())) {
-            throw new BasicRuntimeException(BusinessExceptionCode.ACCOUNT_AUTH_INACTIVE.getCode(), BusinessExceptionCode.ACCOUNT_AUTH_INACTIVE.getDescription());
+            throw new BasicRuntimeException(BusinessExceptionCode.USER_AUTH_INACTIVE.getCode(), BusinessExceptionCode.USER_AUTH_INACTIVE.getDescription());
         }
         if (Objects.equals(userAuthView.getStatus(), UserAuthStatus.LOCKED.getCode())) {
-            throw new BasicRuntimeException(BusinessExceptionCode.ACCOUNT_AUTH_LOCKED.getCode(), BusinessExceptionCode.ACCOUNT_AUTH_LOCKED.getDescription());
+            throw new BasicRuntimeException(BusinessExceptionCode.USER_AUTH_LOCKED.getCode(), BusinessExceptionCode.USER_AUTH_LOCKED.getDescription());
         }
 
         UserView userInfoView = userAccountQueryApi.getUserInfoById(userAuthView.getUserId());

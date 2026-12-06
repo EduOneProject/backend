@@ -25,9 +25,9 @@ public enum BusinessExceptionCode {
     ACCOUNT_NOT_FOUND(500_003_001, "账号不存在"),
     ACCOUNT_PASSWORD_INVALID(500_003_002, "账号密码错误"),
     ACCOUNT_INACTIVE(500_003_003, "账号已禁用"),
-    ACCOUNT_AUTH_INACTIVE(500_003_004, "账号认证已禁用"),
+    USER_AUTH_INACTIVE(500_003_004, "用户认证已禁用"),
     ACCOUNT_LOCKED(500_003_005, "账号已锁定"),
-    ACCOUNT_AUTH_LOCKED(500_003_006, "账号认证方式已冻结"),
+    USER_AUTH_LOCKED(500_003_006, "用户认证方式已冻结"),
     USER_NOT_FOUND(500_003_007, "用户不存在"),
     USER_INACTIVE(500_003_008, "用户已禁用"),
     USER_LOCKED(500_003_009, "用户已锁定");

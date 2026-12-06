@@ -42,26 +42,23 @@
         </where>
     </select>
 
+    <!-- 根据ID查询账户信息 -->
     <select id="getAccountInfoById"
             resultType="io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.AccountDto">
-        SELECT account.`id`             AS 'id',
-               account.`user_id`        AS 'userId',
-               account.`channel`        AS 'channel',
-               account.`status`         AS 'status',
-               account.`expire_time`    AS 'expireTime',
-               account.`lock_time`      AS 'lockTime',
-               account.`lock_reason`    AS 'lockReason',
-               account.`create_user_id` AS 'createUserId',
-               account.`create_time`    AS 'createTime',
-               account.`update_user_id` AS 'updateUserId',
-               account.`update_time`    AS 'updateTime'
-        FROM bds_account account
+        <include refid="selectAccountSQL"/>
         WHERE account.`id` = #{id}
           AND account.`is_deleted` = 0
     </select>
 
+    <!-- 根据用户ID查询账户信息 -->
     <select id="getAccountInfoByUserId"
             resultType="io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.AccountDto">
+        <include refid="selectAccountSQL"/>
+        WHERE account.`user_id` = #{userId}
+          AND account.`is_deleted` = 0
+    </select>
+
+    <sql id="selectAccountSQL">
         SELECT account.`id`             AS 'id',
                account.`user_id`        AS 'userId',
                account.`channel`        AS 'channel',
@@ -74,9 +71,5 @@
                account.`update_user_id` AS 'updateUserId',
                account.`update_time`    AS 'updateTime'
         FROM bds_account account
-        WHERE account.`user_id` = #{userId}
-          AND account.`is_deleted` = 0
-        ORDER BY account.`create_time`
-        LIMIT 1
-    </select>
+    </sql>
 </mapper>
