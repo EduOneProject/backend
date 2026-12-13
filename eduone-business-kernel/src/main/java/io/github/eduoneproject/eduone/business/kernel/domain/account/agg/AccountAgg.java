@@ -92,7 +92,7 @@ public class AccountAgg {
     }
 
     @CommandHandler
-    public static void handle(UpdateAccountCommand command, EventAppender eventAppender) {
+    public void handle(UpdateAccountCommand command, EventAppender eventAppender) {
         AccountUpdatedEvent event = new AccountUpdatedEvent();
         event.setId(command.getId());
         event.setUserId(command.getUserId());
@@ -103,7 +103,7 @@ public class AccountAgg {
     }
 
     @CommandHandler
-    public static void handle(DeleteAccountCommand command, EventAppender eventAppender) {
+    public void handle(DeleteAccountCommand command, EventAppender eventAppender) {
         AccountDeletedEvent event = new AccountDeletedEvent();
         event.setId(command.getId());
         event.setDeleteTime(command.getDeleteTime());
@@ -111,7 +111,7 @@ public class AccountAgg {
     }
 
     @CommandHandler
-    public static void handle(EnableAccountCommand command, EventAppender eventAppender) {
+    public void handle(EnableAccountCommand command, EventAppender eventAppender) {
         AccountEnabledEvent event = new AccountEnabledEvent();
         event.setId(command.getId());
         event.setEnableTime(command.getEnableTime());
@@ -119,7 +119,7 @@ public class AccountAgg {
     }
 
     @CommandHandler
-    public static void handle(DisableAccountCommand command, EventAppender eventAppender) {
+    public void handle(DisableAccountCommand command, EventAppender eventAppender) {
         AccountDisabledEvent event = new AccountDisabledEvent();
         event.setId(command.getId());
         event.setDisableTime(command.getDisableTime());
@@ -127,7 +127,7 @@ public class AccountAgg {
     }
 
     @CommandHandler
-    public static void handle(LockAccountCommand command, EventAppender eventAppender) {
+    public void handle(LockAccountCommand command, EventAppender eventAppender) {
         AccountLockedEvent event = new AccountLockedEvent();
         event.setId(command.getId());
         event.setLockTime(command.getLockTime());
@@ -136,7 +136,7 @@ public class AccountAgg {
     }
 
     @CommandHandler
-    public static void handle(UnlockAccountCommand command, EventAppender eventAppender) {
+    public void handle(UnlockAccountCommand command, EventAppender eventAppender) {
         AccountUnlockedEvent event = new AccountUnlockedEvent();
         event.setId(command.getId());
         event.setUnlockTime(command.getUnlockTime());

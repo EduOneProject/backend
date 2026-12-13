@@ -100,7 +100,7 @@ public class PersonAgg {
     }
 
     @CommandHandler
-    public static void handle(UpdatePersonCommand command, EventAppender eventAppender) {
+    public void handle(UpdatePersonCommand command, EventAppender eventAppender) {
         PersonUpdatedEvent event = new PersonUpdatedEvent();
         event.setId(command.getId());
         event.setPersonNo(command.getPersonNo());
@@ -115,7 +115,7 @@ public class PersonAgg {
     }
 
     @CommandHandler
-    public static void handle(DeletePersonCommand command, EventAppender eventAppender) {
+    public void handle(DeletePersonCommand command, EventAppender eventAppender) {
         PersonDeletedEvent event = new PersonDeletedEvent();
         event.setId(command.getId());
         event.setDeleteTime(command.getDeleteTime());

@@ -98,7 +98,7 @@ public class UserAgg {
     }
 
     @CommandHandler
-    public static void handle(UpdateUserCommand command, EventAppender eventAppender) {
+    public void handle(UpdateUserCommand command, EventAppender eventAppender) {
         UserUpdatedEvent event = new UserUpdatedEvent();
         event.setId(command.getId());
         event.setUserNo(command.getUserNo());
@@ -111,7 +111,7 @@ public class UserAgg {
     }
 
     @CommandHandler
-    public static void handle(DeleteUserCommand command, EventAppender eventAppender) {
+    public void handle(DeleteUserCommand command, EventAppender eventAppender) {
         UserDeletedEvent event = new UserDeletedEvent();
         event.setId(command.getId());
         event.setDeleteTime(command.getDeleteTime());
