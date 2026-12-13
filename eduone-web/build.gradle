@@ -24,7 +24,7 @@ dependencies {
     implementation(libs.graphqlJavaExtendedScalars)
     implementation(libs.slf4jApi)
     implementation(libs.springBootStarterDataJpa)
-
+    implementation(libs.flowableRest)
     runtimeOnly(libs.mysqlConnectorJ)
     testImplementation(project(":eduone-business-common"))
 }

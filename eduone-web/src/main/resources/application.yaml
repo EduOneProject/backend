@@ -10,3 +10,11 @@ spring:
 axon:
   update-check:
     disabled: true
+
+flowable:
+  check-process-definitions: true
+  process-definition-location-prefix: classpath*:/processes/**/
+  rest-api-enabled: true
+  activity-font-name: '微软雅黑'
+  label-font-name: '微软雅黑'
+  annotation-font-name: '微软雅黑'

@@ -12,6 +12,7 @@ kaptcha = "2.3.2"
 axonSpringBootStarter = "5.4.1"
 yauaa = "8.3.0"
 ip4j = "1.0.0"
+flowable = "8.0.0"
 
 [libraries]
 lombok = { module = "org.projectlombok:lombok" }
@@ -57,6 +58,8 @@ commonsLang3 = { module = "org.apache.commons:commons-lang3", version.ref = "apa
 commonsCodec = { module = "commons-codec:commons-codec", version.ref = "apacheCommonsCodec" }
 jjwtBom = { module = "io.jsonwebtoken:jjwt-bom", version.ref = "jsonwebtokenJjwtBom" }
 ip4j = { module = "com.github.thewaterfall:ip4j", version.ref = "ip4j" }
+flowableSpringBootStarter = { module = "org.flowable:flowable-spring-boot-starter", version.ref = "flowable" }
+flowableRest = { module = "org.flowable:flowable-rest", version.ref = "flowable" }
 
 
 [plugins]

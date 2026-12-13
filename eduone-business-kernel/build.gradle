@@ -23,6 +23,7 @@ dependencies {
     implementation(platform(libs.mybatisPlusBom))
     implementation(libs.mybatisPlusCore)
     implementation(libs.springTx)
+    implementation(libs.flowableSpringBootStarter)
 
     compileOnly(libs.jakartaServletApi)
     runtimeOnly(libs.jjwtImpl)
