@@ -18,7 +18,8 @@ public class AxonMetaDataConfig {
     @Bean
     public SimpleCorrelationDataProvider correlationProvider() {
         return new SimpleCorrelationDataProvider(
-                AxonMetadataKey.SERVICE_CONTEXT
+                AxonMetadataKey.SERVICE_CONTEXT,
+                AxonMetadataKey.TRACE_ID
         );
     }
 }

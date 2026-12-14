@@ -3,11 +3,14 @@ package io.github.eduoneproject.eduone.business.kernel.config.axon;
 import io.github.eduoneproject.eduone.common.consts.AxonMetadataKey;
 import io.github.eduoneproject.eduone.common.domain.context.ServiceContext;
 import io.github.eduoneproject.eduone.common.domain.context.ServiceContextLocal;
+import io.github.eduoneproject.eduone.common.domain.context.TraceContextLocal;
+import org.apache.commons.lang3.StringUtils;
 import org.axonframework.commandhandling.CommandMessage;
 import org.axonframework.messaging.MessageDispatchInterceptor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -25,11 +28,20 @@ public class CommandMetadataDispatchInterceptor implements MessageDispatchInterc
             @NonNull List<? extends CommandMessage<?>> messages
     ) {
         return (index, message) -> {
+            Map<String, Object> metaData = new HashMap<>();
+            // 服务上下文
             ServiceContext serviceContext = ServiceContextLocal.getServiceContext();
             if (serviceContext != null) {
-                return message.andMetaData(Map.of(AxonMetadataKey.SERVICE_CONTEXT, serviceContext.toJson()));
+                metaData.put(AxonMetadataKey.SERVICE_CONTEXT, serviceContext.toJson());
             }
-            return message;
+            // 跟踪ID
+            Object traceIdValue = message.getMetaData().get(AxonMetadataKey.TRACE_ID);
+            String traceId = traceIdValue == null ? null : traceIdValue.toString();
+            if (StringUtils.isBlank(traceId)) {
+                traceId = TraceContextLocal.getOrCreateTraceId();
+            }
+            metaData.put(AxonMetadataKey.TRACE_ID, traceId);
+            return message.andMetaData(metaData);
         };
     }
 }

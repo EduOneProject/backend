@@ -3,10 +3,7 @@ package io.github.eduoneproject.eduone.business.kernel.config.filter;
 import io.github.eduoneproject.eduone.business.kernel.service.TokenService;
 import io.github.eduoneproject.eduone.business.kernel.service.model.AccessTokenJwtPayload;
 import io.github.eduoneproject.eduone.common.consts.PrincipalType;
-import io.github.eduoneproject.eduone.common.domain.context.HttpIdentity;
-import io.github.eduoneproject.eduone.common.domain.context.ServiceContext;
-import io.github.eduoneproject.eduone.common.domain.context.ServiceContextLocal;
-import io.github.eduoneproject.eduone.common.domain.context.UserIdentity;
+import io.github.eduoneproject.eduone.common.domain.context.*;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -58,6 +55,7 @@ public class ServiceContextFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         } finally {
             ServiceContextLocal.removeServiceContext();
+            TraceContextLocal.clear();
         }
     }
 }
