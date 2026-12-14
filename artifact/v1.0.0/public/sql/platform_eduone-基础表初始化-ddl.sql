@@ -1,10 +1,10 @@
 CREATE TABLE `association_value_entry`
 (
     `id`                bigint       NOT NULL COMMENT '主键',
-    `association_key`   varchar(255) NOT NULL COMMENT '关联键',
-    `association_value` varchar(255) DEFAULT NULL COMMENT '关联值',
     `saga_id`           varchar(255) NOT NULL COMMENT 'Saga ID',
     `saga_type`         varchar(255) DEFAULT NULL COMMENT 'Saga类型',
+    `association_key`   varchar(255) NOT NULL COMMENT '关联键',
+    `association_value` varchar(255) DEFAULT NULL COMMENT '关联值',
     PRIMARY KEY (`id`),
     KEY `idx_saga_type_assoc_key_assoc_val` (`saga_type`, `association_key`, `association_value`),
     KEY `idx_saga_id_saga_type` (`saga_id`, `saga_type`)
@@ -18,15 +18,15 @@ CREATE TABLE `association_value_entry_seq`
 CREATE TABLE `domain_event_entry`
 (
     `global_index`         bigint       NOT NULL COMMENT '全局索引',
+    `aggregate_identifier` varchar(255) NOT NULL COMMENT '聚合标识符',
+    `sequence_number`      bigint       NOT NULL COMMENT '序列号',
+    `type`                 varchar(255) DEFAULT NULL COMMENT '类型',
     `event_identifier`     varchar(255) NOT NULL COMMENT '事件标识符',
     `meta_data`            longtext COMMENT '元数据',
     `payload`              longtext     NOT NULL COMMENT '负载',
     `payload_revision`     varchar(255) DEFAULT NULL COMMENT '负载修订版本',
     `payload_type`         varchar(255) NOT NULL COMMENT '负载类型',
     `time_stamp`           varchar(255) NOT NULL COMMENT '时间戳',
-    `aggregate_identifier` varchar(255) NOT NULL COMMENT '聚合标识符',
-    `sequence_number`      bigint       NOT NULL COMMENT '序列号',
-    `type`                 varchar(255) DEFAULT NULL COMMENT '类型',
     PRIMARY KEY (`global_index`),
     UNIQUE KEY `uk_aggregate_identifier_sequence_number` (`aggregate_identifier`, `sequence_number`),
     UNIQUE KEY `uk_event_identifier` (`event_identifier`)
@@ -40,27 +40,27 @@ CREATE TABLE `domain_event_entry_seq`
 CREATE TABLE `dead_letter_entry`
 (
     `dead_letter_id`       varchar(255) NOT NULL COMMENT '死信队列ID',
-    `cause_message`        varchar(1023) DEFAULT NULL COMMENT '异常原因消息',
-    `cause_type`           varchar(255)  DEFAULT NULL COMMENT '异常原因类型',
-    `diagnostics`          longtext COMMENT '诊断数据（异常信息）',
-    `enqueued_at`          datetime(6)  NOT NULL COMMENT '入队时间',
-    `last_touched`         datetime(6)   DEFAULT NULL COMMENT '最后访问时间',
+    `sequence_identifier`  varchar(255) NOT NULL COMMENT '序列标识符',
+    `sequence_index`       bigint       NOT NULL COMMENT '序列索引',
     `aggregate_identifier` varchar(255)  DEFAULT NULL COMMENT '聚合标识符',
+    `sequence_number`      bigint        DEFAULT NULL COMMENT '序列号',
+    `type`                 varchar(255)  DEFAULT NULL COMMENT '类型',
     `event_identifier`     varchar(255) NOT NULL COMMENT '事件标识符',
     `message_type`         varchar(255) NOT NULL COMMENT '消息类型',
     `meta_data`            longtext COMMENT '元数据',
+    `payload_type`         varchar(255) NOT NULL COMMENT '负载类型',
     `payload`              longtext     NOT NULL COMMENT '负载',
     `payload_revision`     varchar(255)  DEFAULT NULL COMMENT '负载修订版本',
-    `payload_type`         varchar(255) NOT NULL COMMENT '负载类型',
-    `sequence_number`      bigint        DEFAULT NULL COMMENT '序列号',
     `time_stamp`           varchar(255) NOT NULL COMMENT '时间戳',
+    `diagnostics`          longtext COMMENT '诊断数据（异常信息）',
+    `cause_message`        varchar(1023) DEFAULT NULL COMMENT '异常原因消息',
+    `cause_type`           varchar(255)  DEFAULT NULL COMMENT '异常原因类型',
+    `enqueued_at`          datetime(6)  NOT NULL COMMENT '入队时间',
+    `last_touched`         datetime(6)   DEFAULT NULL COMMENT '最后访问时间',
     `token`                longtext COMMENT '跟踪令牌（序列化）',
     `token_type`           varchar(255)  DEFAULT NULL COMMENT '跟踪令牌类型标识',
-    `type`                 varchar(255)  DEFAULT NULL COMMENT '类型',
     `processing_group`     varchar(255) NOT NULL COMMENT '处理组',
     `processing_started`   datetime(6)   DEFAULT NULL COMMENT '处理开始时间',
-    `sequence_identifier`  varchar(255) NOT NULL COMMENT '序列标识符',
-    `sequence_index`       bigint       NOT NULL COMMENT '序列索引',
     PRIMARY KEY (`dead_letter_id`),
     UNIQUE KEY `uk_processing_group_sequence_identifier_sequence_index` (`processing_group`, `sequence_identifier`, `sequence_index`),
     KEY `idx_processing_group` (`processing_group`),
@@ -70,9 +70,9 @@ CREATE TABLE `dead_letter_entry`
 CREATE TABLE `saga_entry`
 (
     `saga_id`         varchar(255) NOT NULL COMMENT 'Saga ID',
-    `revision`        varchar(255) DEFAULT NULL COMMENT '修订版本',
     `saga_type`       varchar(255) DEFAULT NULL COMMENT 'Saga类型',
     `serialized_saga` longtext COMMENT '序列化Saga',
+    `revision`        varchar(255) DEFAULT NULL COMMENT '修订版本',
     PRIMARY KEY (`saga_id`)
 ) ENGINE = InnoDB COMMENT = 'Saga条目';
 
@@ -95,10 +95,10 @@ CREATE TABLE `token_entry`
 (
     `processor_name` varchar(255) NOT NULL COMMENT '处理器名称',
     `segment`        int          NOT NULL COMMENT '分片编号',
-    `owner`          varchar(255) DEFAULT NULL COMMENT '所有者',
-    `timestamp`      varchar(255) NOT NULL COMMENT '时间戳',
     `token`          longtext COMMENT '跟踪令牌（序列化）',
     `token_type`     varchar(255) DEFAULT NULL COMMENT '跟踪令牌类型标识',
+    `owner`          varchar(255) DEFAULT NULL COMMENT '所有者',
+    `timestamp`      varchar(255) NOT NULL COMMENT '时间戳',
     PRIMARY KEY (`processor_name`, `segment`)
 ) ENGINE = InnoDB COMMENT = '跟踪令牌条目';
 
