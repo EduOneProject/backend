@@ -10,6 +10,10 @@ spring:
 axon:
   update-check:
     disabled: true
+  serializer:
+    general: jackson3
+    messages: jackson3
+    events: jackson3
 
 flowable:
   check-process-definitions: true
