@@ -9,7 +9,7 @@ apacheCommonsCodec = "1.22.1"
 graphqlJavaExtendedScalars = "24.0"
 jsonwebtokenJjwtBom = "0.13.0"
 kaptcha = "2.3.2"
-axonSpringBootStarter = "5.4.1"
+axonSpringBootStarter = "4.13.2"
 yauaa = "8.3.0"
 ip4j = "1.0.0"
 flowable = "8.0.0"
@@ -47,7 +47,7 @@ mybatisPlusExtension = { module = "com.baomidou:mybatis-plus-extension" }
 # 有显式指定版本的引用
 graphqlJavaExtendedScalars = { module = "com.graphql-java:graphql-java-extended-scalars", version.ref = "graphqlJavaExtendedScalars" }
 kaptcha = { module = "com.github.penggle:kaptcha", version.ref = "kaptcha" }
-axonSpringBootStarter = { module = "org.axonframework.extensions.spring:axon-spring-boot-starter", version.ref = "axonSpringBootStarter" }
+axonSpringBootStarter = { module = "org.axonframework:axon-spring-boot-starter", version.ref = "axonSpringBootStarter" }
 axonEventsourcing = { module = "org.axonframework:axon-eventsourcing", version.ref = "axonSpringBootStarter" }
 axonMessaging = { module = "org.axonframework:axon-messaging", version.ref = "axonSpringBootStarter" }
 yauaa = { module = "nl.basjes.parse.useragent:yauaa", version.ref = "yauaa" }

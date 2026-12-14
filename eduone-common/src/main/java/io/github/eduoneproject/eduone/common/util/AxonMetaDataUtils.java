@@ -19,7 +19,7 @@ public class AxonMetaDataUtils {
      * @param metadata 元数据
      * @return 服务上下文
      */
-    public static ServiceContext getServiceContext(Map<String, String> metadata) {
+    public static ServiceContext getServiceContext(Map<String, ?> metadata) {
         String value = MapUtils.getString(metadata, AxonMetadataKey.SERVICE_CONTEXT);
         if (StringUtils.isBlank(value)) {
             return null;

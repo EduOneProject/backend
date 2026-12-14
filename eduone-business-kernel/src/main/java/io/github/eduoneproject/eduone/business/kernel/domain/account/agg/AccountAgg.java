@@ -5,11 +5,11 @@ import io.github.eduoneproject.eduone.domain.api.account.consts.AccountChannel;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
 import io.github.eduoneproject.eduone.domain.api.account.event.*;
 import lombok.extern.slf4j.Slf4j;
-import org.axonframework.eventsourcing.annotation.EventSourcingHandler;
-import org.axonframework.eventsourcing.annotation.reflection.EntityCreator;
-import org.axonframework.extension.spring.stereotype.EventSourced;
-import org.axonframework.messaging.commandhandling.annotation.CommandHandler;
-import org.axonframework.messaging.eventhandling.gateway.EventAppender;
+import org.axonframework.commandhandling.CommandHandler;
+import org.axonframework.eventsourcing.EventSourcingHandler;
+import org.axonframework.modelling.command.AggregateIdentifier;
+import org.axonframework.modelling.command.AggregateLifecycle;
+import org.axonframework.spring.stereotype.Aggregate;
 
 import java.time.OffsetDateTime;
 
@@ -19,11 +19,12 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Slf4j
-@EventSourced(tagKey = "AccountAgg")
+@Aggregate
 public class AccountAgg {
     /**
      * 账号ID
      */
+    @AggregateIdentifier
     private String id;
 
     /**
@@ -75,12 +76,11 @@ public class AccountAgg {
      */
     private Boolean deleted;
 
-    @EntityCreator
     public AccountAgg() {
     }
 
     @CommandHandler
-    public static void handle(CreateAccountCommand command, EventAppender eventAppender) {
+    public AccountAgg(CreateAccountCommand command) {
         AccountCreatedEvent event = new AccountCreatedEvent();
         event.setId(command.getId());
         event.setUserId(command.getUserId());
@@ -88,59 +88,59 @@ public class AccountAgg {
         event.setStatus(command.getStatus());
         event.setExpireTime(command.getExpireTime());
         event.setCreateTime(command.getCreateTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(UpdateAccountCommand command, EventAppender eventAppender) {
+    public void handle(UpdateAccountCommand command) {
         AccountUpdatedEvent event = new AccountUpdatedEvent();
         event.setId(command.getId());
         event.setUserId(command.getUserId());
         event.setChannel(command.getChannel());
         event.setExpireTime(command.getExpireTime());
         event.setUpdateTime(command.getUpdateTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(DeleteAccountCommand command, EventAppender eventAppender) {
+    public void handle(DeleteAccountCommand command) {
         AccountDeletedEvent event = new AccountDeletedEvent();
         event.setId(command.getId());
         event.setDeleteTime(command.getDeleteTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(EnableAccountCommand command, EventAppender eventAppender) {
+    public void handle(EnableAccountCommand command) {
         AccountEnabledEvent event = new AccountEnabledEvent();
         event.setId(command.getId());
         event.setEnableTime(command.getEnableTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(DisableAccountCommand command, EventAppender eventAppender) {
+    public void handle(DisableAccountCommand command) {
         AccountDisabledEvent event = new AccountDisabledEvent();
         event.setId(command.getId());
         event.setDisableTime(command.getDisableTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(LockAccountCommand command, EventAppender eventAppender) {
+    public void handle(LockAccountCommand command) {
         AccountLockedEvent event = new AccountLockedEvent();
         event.setId(command.getId());
         event.setLockTime(command.getLockTime());
         event.setLockReason(command.getLockReason());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(UnlockAccountCommand command, EventAppender eventAppender) {
+    public void handle(UnlockAccountCommand command) {
         AccountUnlockedEvent event = new AccountUnlockedEvent();
         event.setId(command.getId());
         event.setUnlockTime(command.getUnlockTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @EventSourcingHandler

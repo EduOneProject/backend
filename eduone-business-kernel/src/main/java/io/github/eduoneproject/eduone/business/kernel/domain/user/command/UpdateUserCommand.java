@@ -2,8 +2,7 @@ package io.github.eduoneproject.eduone.business.kernel.domain.user.command;
 
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserStatus;
 import lombok.Data;
-import org.axonframework.messaging.commandhandling.annotation.Command;
-import org.axonframework.modelling.annotation.TargetEntityId;
+import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
@@ -14,12 +13,11 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Data
-@Command(routingKey = "id")
 public class UpdateUserCommand implements Serializable {
     /**
      * 用户ID
      */
-    @TargetEntityId
+    @TargetAggregateIdentifier
     private String id;
 
     /**

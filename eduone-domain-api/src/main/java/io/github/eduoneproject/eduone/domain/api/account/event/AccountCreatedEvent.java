@@ -3,7 +3,6 @@ package io.github.eduoneproject.eduone.domain.api.account.event;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountChannel;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
 import lombok.Data;
-import org.axonframework.eventsourcing.annotation.EventTag;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
@@ -18,7 +17,6 @@ public class AccountCreatedEvent implements Serializable {
     /**
      * 账号ID
      */
-    @EventTag(key = "AccountAgg")
     private String id;
 
     /**

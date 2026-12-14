@@ -1,9 +1,7 @@
 package io.github.eduoneproject.eduone.business.kernel.domain.person.command;
 
 import lombok.Data;
-import org.axonframework.eventsourcing.annotation.EventTag;
-import org.axonframework.messaging.commandhandling.annotation.Command;
-import org.axonframework.modelling.annotation.TargetEntityId;
+import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
@@ -14,12 +12,11 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Data
-@Command(routingKey = "id")
 public class DeletePersonCommand implements Serializable {
     /**
      * 人员ID
      */
-    @TargetEntityId
+    @TargetAggregateIdentifier
     private String id;
 
     /**

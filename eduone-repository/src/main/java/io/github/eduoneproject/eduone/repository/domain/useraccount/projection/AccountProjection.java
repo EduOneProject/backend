@@ -6,7 +6,7 @@ import io.github.eduoneproject.eduone.domain.api.account.event.*;
 import io.github.eduoneproject.eduone.repository.domain.useraccount.pojo.AccountPO;
 import io.github.eduoneproject.eduone.repository.domain.useraccount.repository.AccountRepository;
 import lombok.RequiredArgsConstructor;
-import org.axonframework.messaging.eventhandling.annotation.EventHandler;
+import org.axonframework.eventhandling.EventHandler;
 import org.springframework.stereotype.Component;
 
 /**

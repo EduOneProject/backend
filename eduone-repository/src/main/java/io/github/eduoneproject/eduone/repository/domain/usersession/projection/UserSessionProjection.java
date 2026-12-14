@@ -10,8 +10,8 @@ import io.github.eduoneproject.eduone.domain.api.usersession.event.UserSessionTo
 import io.github.eduoneproject.eduone.repository.domain.usersession.pojo.UserSessionPO;
 import io.github.eduoneproject.eduone.repository.domain.usersession.repository.UserSessionRepository;
 import lombok.RequiredArgsConstructor;
-import org.axonframework.messaging.eventhandling.EventMessage;
-import org.axonframework.messaging.eventhandling.annotation.EventHandler;
+import org.axonframework.eventhandling.EventHandler;
+import org.axonframework.eventhandling.EventMessage;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -27,8 +27,8 @@ public class UserSessionProjection {
     private final UserSessionRepository userSessionRepository;
 
     @EventHandler
-    public void on(UserSessionCreatedEvent event, EventMessage eventMessage) {
-        ServiceContext serviceContext = AxonMetaDataUtils.getServiceContext(eventMessage.metadata());
+    public void on(UserSessionCreatedEvent event, EventMessage<?> eventMessage) {
+        ServiceContext serviceContext = AxonMetaDataUtils.getServiceContext(eventMessage.getMetaData());
         String ipAddress = Optional.ofNullable(serviceContext)
                 .map(ServiceContext::getHttpIdentity)
                 .map(HttpIdentity::getIpAddress)

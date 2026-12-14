@@ -7,11 +7,11 @@ import io.github.eduoneproject.eduone.domain.api.person.event.PersonCreatedEvent
 import io.github.eduoneproject.eduone.domain.api.person.event.PersonDeletedEvent;
 import io.github.eduoneproject.eduone.domain.api.person.event.PersonUpdatedEvent;
 import lombok.extern.slf4j.Slf4j;
-import org.axonframework.eventsourcing.annotation.EventSourcingHandler;
-import org.axonframework.eventsourcing.annotation.reflection.EntityCreator;
-import org.axonframework.extension.spring.stereotype.EventSourced;
-import org.axonframework.messaging.commandhandling.annotation.CommandHandler;
-import org.axonframework.messaging.eventhandling.gateway.EventAppender;
+import org.axonframework.commandhandling.CommandHandler;
+import org.axonframework.eventsourcing.EventSourcingHandler;
+import org.axonframework.modelling.command.AggregateIdentifier;
+import org.axonframework.modelling.command.AggregateLifecycle;
+import org.axonframework.spring.stereotype.Aggregate;
 
 import java.time.OffsetDateTime;
 
@@ -21,11 +21,12 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Slf4j
-@EventSourced(tagKey = "PersonAgg")
+@Aggregate
 public class PersonAgg {
     /**
      * 人员ID
      */
+    @AggregateIdentifier
     private String id;
 
     /**
@@ -80,12 +81,11 @@ public class PersonAgg {
      */
     private Boolean deleted;
 
-    @EntityCreator
     public PersonAgg() {
     }
 
     @CommandHandler
-    public static void handle(CreatePersonCommand command, EventAppender eventAppender) {
+    public PersonAgg(CreatePersonCommand command) {
         PersonCreatedEvent event = new PersonCreatedEvent();
         event.setId(command.getId());
         event.setPersonNo(command.getPersonNo());
@@ -96,11 +96,11 @@ public class PersonAgg {
         event.setEmail(command.getEmail());
         event.setRemark(command.getRemark());
         event.setCreateTime(command.getCreateTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(UpdatePersonCommand command, EventAppender eventAppender) {
+    public void handle(UpdatePersonCommand command) {
         PersonUpdatedEvent event = new PersonUpdatedEvent();
         event.setId(command.getId());
         event.setPersonNo(command.getPersonNo());
@@ -111,15 +111,15 @@ public class PersonAgg {
         event.setEmail(command.getEmail());
         event.setRemark(command.getRemark());
         event.setUpdateTime(command.getUpdateTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(DeletePersonCommand command, EventAppender eventAppender) {
+    public void handle(DeletePersonCommand command) {
         PersonDeletedEvent event = new PersonDeletedEvent();
         event.setId(command.getId());
         event.setDeleteTime(command.getDeleteTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @EventSourcingHandler

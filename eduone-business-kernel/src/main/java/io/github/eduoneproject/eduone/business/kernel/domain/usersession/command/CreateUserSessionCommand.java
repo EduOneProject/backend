@@ -1,8 +1,7 @@
 package io.github.eduoneproject.eduone.business.kernel.domain.usersession.command;
 
 import lombok.Data;
-import org.axonframework.messaging.commandhandling.annotation.Command;
-import org.axonframework.modelling.annotation.TargetEntityId;
+import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
@@ -13,12 +12,11 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Data
-@Command(routingKey = "id")
 public class CreateUserSessionCommand implements Serializable {
     /**
      * 会话ID
      */
-    @TargetEntityId
+    @TargetAggregateIdentifier
     private String id;
 
     /**

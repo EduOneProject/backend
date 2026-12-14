@@ -1,7 +1,6 @@
 package io.github.eduoneproject.eduone.domain.api.usersession.event;
 
 import lombok.Data;
-import org.axonframework.eventsourcing.annotation.EventTag;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
@@ -16,7 +15,6 @@ public class UserSessionTokenRotatedEvent implements Serializable {
     /**
      * 会话ID
      */
-    @EventTag(key = "UserSessionAgg")
     private String id;
 
     /**

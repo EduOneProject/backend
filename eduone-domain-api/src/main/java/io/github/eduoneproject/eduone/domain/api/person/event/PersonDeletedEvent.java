@@ -1,7 +1,6 @@
 package io.github.eduoneproject.eduone.domain.api.person.event;
 
 import lombok.Data;
-import org.axonframework.eventsourcing.annotation.EventTag;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
@@ -16,7 +15,6 @@ public class PersonDeletedEvent implements Serializable {
     /**
      * 人员ID
      */
-    @EventTag(key = "PersonAgg")
     private String id;
 
     /**

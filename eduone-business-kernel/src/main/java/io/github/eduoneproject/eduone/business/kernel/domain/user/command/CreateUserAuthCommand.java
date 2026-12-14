@@ -5,8 +5,7 @@ import lombok.AccessLevel;
 import lombok.Data;
 import lombok.Setter;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.axonframework.messaging.commandhandling.annotation.Command;
-import org.axonframework.modelling.annotation.TargetEntityId;
+import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
@@ -17,12 +16,11 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Data
-@Command(routingKey = "authId")
 public class CreateUserAuthCommand implements Serializable {
     /**
      * 认证ID
      */
-    @TargetEntityId
+    @TargetAggregateIdentifier
     @Setter(AccessLevel.PRIVATE)
     private String authId;
 

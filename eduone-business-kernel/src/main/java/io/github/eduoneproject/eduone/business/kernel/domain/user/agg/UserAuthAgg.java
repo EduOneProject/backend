@@ -14,11 +14,11 @@ import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthLockedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthRemovedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUnlockedEvent;
 import lombok.extern.slf4j.Slf4j;
-import org.axonframework.eventsourcing.annotation.EventSourcingHandler;
-import org.axonframework.eventsourcing.annotation.reflection.EntityCreator;
-import org.axonframework.extension.spring.stereotype.EventSourced;
-import org.axonframework.messaging.commandhandling.annotation.CommandHandler;
-import org.axonframework.messaging.eventhandling.gateway.EventAppender;
+import org.axonframework.commandhandling.CommandHandler;
+import org.axonframework.eventsourcing.EventSourcingHandler;
+import org.axonframework.modelling.command.AggregateIdentifier;
+import org.axonframework.modelling.command.AggregateLifecycle;
+import org.axonframework.spring.stereotype.Aggregate;
 
 import java.time.OffsetDateTime;
 
@@ -28,11 +28,12 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Slf4j
-@EventSourced(tagKey = "UserAuthAgg")
+@Aggregate
 public class UserAuthAgg {
     /**
      * 认证ID，由认证标识哈希计算得到
      */
+    @AggregateIdentifier
     private String authId;
 
     /**
@@ -99,12 +100,11 @@ public class UserAuthAgg {
      */
     private Boolean removed;
 
-    @EntityCreator
     public UserAuthAgg() {
     }
 
     @CommandHandler
-    public static void handle(CreateUserAuthCommand command, EventAppender eventAppender) {
+    public UserAuthAgg(CreateUserAuthCommand command) {
         UserAuthCreatedEvent event = new UserAuthCreatedEvent();
         event.setAuthId(command.getAuthId());
         event.setUserId(command.getUserId());
@@ -115,53 +115,53 @@ public class UserAuthAgg {
         event.setMaxFailCount(command.getMaxFailCount());
         event.setExpireTime(command.getExpireTime());
         event.setCreateTime(command.getCreateTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(RemoveUserAuthCommand command, EventAppender eventAppender) {
+    public void handle(RemoveUserAuthCommand command) {
         UserAuthRemovedEvent event = new UserAuthRemovedEvent();
         event.setAuthId(command.getAuthId());
         event.setUserId(command.getUserId());
         event.setRemoveTime(command.getRemoveTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(EnableUserAuthCommand command, EventAppender eventAppender) {
+    public void handle(EnableUserAuthCommand command) {
         UserAuthEnabledEvent event = new UserAuthEnabledEvent();
         event.setAuthId(command.getAuthId());
         event.setUserId(command.getUserId());
         event.setEnableTime(command.getEnableTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(DisableUserAuthCommand command, EventAppender eventAppender) {
+    public void handle(DisableUserAuthCommand command) {
         UserAuthDisabledEvent event = new UserAuthDisabledEvent();
         event.setAuthId(command.getAuthId());
         event.setUserId(command.getUserId());
         event.setDisableTime(command.getDisableTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(LockUserAuthCommand command, EventAppender eventAppender) {
+    public void handle(LockUserAuthCommand command) {
         UserAuthLockedEvent event = new UserAuthLockedEvent();
         event.setAuthId(command.getAuthId());
         event.setUserId(command.getUserId());
         event.setFailCount(command.getFailCount());
         event.setLockUntil(command.getLockUntil());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(UnlockUserAuthCommand command, EventAppender eventAppender) {
+    public void handle(UnlockUserAuthCommand command) {
         UserAuthUnlockedEvent event = new UserAuthUnlockedEvent();
         event.setAuthId(command.getAuthId());
         event.setUserId(command.getUserId());
         event.setUnlockTime(command.getUnlockTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @EventSourcingHandler

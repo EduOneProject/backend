@@ -2,7 +2,6 @@ package io.github.eduoneproject.eduone.domain.api.user.event;
 
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthType;
 import lombok.Data;
-import org.axonframework.eventsourcing.annotation.EventTag;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
@@ -17,7 +16,6 @@ public class UserAuthCreatedEvent implements Serializable {
     /**
      * 认证ID
      */
-    @EventTag(key = "UserAuthAgg")
     private String authId;
 
     /**

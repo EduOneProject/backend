@@ -3,8 +3,7 @@ package io.github.eduoneproject.eduone.business.kernel.domain.account.command;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountChannel;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
 import lombok.Data;
-import org.axonframework.messaging.commandhandling.annotation.Command;
-import org.axonframework.modelling.annotation.TargetEntityId;
+import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
@@ -15,12 +14,11 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Data
-@Command(routingKey = "id")
 public class CreateAccountCommand implements Serializable {
     /**
      * 账号ID
      */
-    @TargetEntityId
+    @TargetAggregateIdentifier
     private String id;
 
     /**

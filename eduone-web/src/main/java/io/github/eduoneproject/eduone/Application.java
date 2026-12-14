@@ -16,7 +16,9 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableTransactionManagement
 @EntityScan({
         "org.axonframework.eventsourcing.eventstore.jpa",
-        "org.axonframework.messaging.eventhandling.processing.streaming.token.store.jpa"
+        "org.axonframework.eventhandling.tokenstore.jpa",
+        "org.axonframework.modelling.saga.repository.jpa",
+        "org.axonframework.eventhandling.deadletter.jpa"
 })
 public class Application {
     public static void main(String[] args) {

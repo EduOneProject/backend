@@ -1,8 +1,7 @@
 package io.github.eduoneproject.eduone.business.kernel.domain.user.command;
 
 import lombok.Data;
-import org.axonframework.messaging.commandhandling.annotation.Command;
-import org.axonframework.modelling.annotation.TargetEntityId;
+import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
 import java.io.Serializable;
 import java.time.OffsetDateTime;
@@ -13,12 +12,11 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Data
-@Command(routingKey = "authId")
 public class RemoveUserAuthCommand implements Serializable {
     /**
      * 认证ID
      */
-    @TargetEntityId
+    @TargetAggregateIdentifier
     private String authId;
 
     /**

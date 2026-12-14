@@ -8,11 +8,11 @@ import io.github.eduoneproject.eduone.domain.api.usersession.event.UserSessionCr
 import io.github.eduoneproject.eduone.domain.api.usersession.event.UserSessionRevokedEvent;
 import io.github.eduoneproject.eduone.domain.api.usersession.event.UserSessionTokenRotatedEvent;
 import lombok.extern.slf4j.Slf4j;
-import org.axonframework.eventsourcing.annotation.EventSourcingHandler;
-import org.axonframework.eventsourcing.annotation.reflection.EntityCreator;
-import org.axonframework.extension.spring.stereotype.EventSourced;
-import org.axonframework.messaging.commandhandling.annotation.CommandHandler;
-import org.axonframework.messaging.eventhandling.gateway.EventAppender;
+import org.axonframework.commandhandling.CommandHandler;
+import org.axonframework.eventsourcing.EventSourcingHandler;
+import org.axonframework.modelling.command.AggregateIdentifier;
+import org.axonframework.modelling.command.AggregateLifecycle;
+import org.axonframework.spring.stereotype.Aggregate;
 
 import java.time.OffsetDateTime;
 
@@ -22,11 +22,12 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Slf4j
-@EventSourced(tagKey = "UserSessionAgg")
+@Aggregate
 public class UserSessionAgg {
     /**
      * 会话ID
      */
+    @AggregateIdentifier
     private String id;
 
     /**
@@ -54,34 +55,33 @@ public class UserSessionAgg {
      */
     private OffsetDateTime terminateTime;
 
-    @EntityCreator
     public UserSessionAgg() {
     }
 
     @CommandHandler
-    public static void handle(CreateUserSessionCommand command, EventAppender eventAppender) {
+    public UserSessionAgg(CreateUserSessionCommand command) {
         UserSessionCreatedEvent event = new UserSessionCreatedEvent();
         event.setId(command.getId());
         event.setUserId(command.getUserId());
         event.setActiveTime(command.getActiveTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(RotateUserSessionTokenCommand command, EventAppender eventAppender) {
+    public void handle(RotateUserSessionTokenCommand command) {
         UserSessionTokenRotatedEvent event = new UserSessionTokenRotatedEvent();
         event.setId(command.getId());
         event.setUserId(this.userId);
         event.setRotateTime(command.getRotateTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(RevokeUserSessionCommand command, EventAppender eventAppender) {
+    public void handle(RevokeUserSessionCommand command) {
         UserSessionRevokedEvent event = new UserSessionRevokedEvent();
         event.setId(command.getId());
         event.setRevokeTime(command.getRevokeTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @EventSourcingHandler

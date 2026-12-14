@@ -7,11 +7,11 @@ import io.github.eduoneproject.eduone.domain.api.user.event.UserCreatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserDeletedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserUpdatedEvent;
 import lombok.extern.slf4j.Slf4j;
-import org.axonframework.eventsourcing.annotation.EventSourcingHandler;
-import org.axonframework.eventsourcing.annotation.reflection.EntityCreator;
-import org.axonframework.extension.spring.stereotype.EventSourced;
-import org.axonframework.messaging.commandhandling.annotation.CommandHandler;
-import org.axonframework.messaging.eventhandling.gateway.EventAppender;
+import org.axonframework.commandhandling.CommandHandler;
+import org.axonframework.eventsourcing.EventSourcingHandler;
+import org.axonframework.modelling.command.AggregateIdentifier;
+import org.axonframework.modelling.command.AggregateLifecycle;
+import org.axonframework.spring.stereotype.Aggregate;
 
 import java.time.OffsetDateTime;
 
@@ -21,11 +21,12 @@ import java.time.OffsetDateTime;
  * @author summerain0
  */
 @Slf4j
-@EventSourced(tagKey = "UserAgg")
+@Aggregate
 public class UserAgg {
     /**
      * 用户ID
      */
+    @AggregateIdentifier
     private String id;
 
     /**
@@ -80,12 +81,11 @@ public class UserAgg {
      */
     private Boolean deleted;
 
-    @EntityCreator
     public UserAgg() {
     }
 
     @CommandHandler
-    public static void handle(CreateUserCommand command, EventAppender eventAppender) {
+    public UserAgg(CreateUserCommand command) {
         UserCreatedEvent event = new UserCreatedEvent();
         event.setId(command.getId());
         event.setUserNo(command.getUserNo());
@@ -94,11 +94,11 @@ public class UserAgg {
         event.setAvatar(command.getAvatar());
         event.setStatus(command.getStatus());
         event.setCreateTime(command.getCreateTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(UpdateUserCommand command, EventAppender eventAppender) {
+    public void handle(UpdateUserCommand command) {
         UserUpdatedEvent event = new UserUpdatedEvent();
         event.setId(command.getId());
         event.setUserNo(command.getUserNo());
@@ -107,15 +107,15 @@ public class UserAgg {
         event.setAvatar(command.getAvatar());
         event.setStatus(command.getStatus());
         event.setUpdateTime(command.getUpdateTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @CommandHandler
-    public void handle(DeleteUserCommand command, EventAppender eventAppender) {
+    public void handle(DeleteUserCommand command) {
         UserDeletedEvent event = new UserDeletedEvent();
         event.setId(command.getId());
         event.setDeleteTime(command.getDeleteTime());
-        eventAppender.append(event);
+        AggregateLifecycle.apply(event);
     }
 
     @EventSourcingHandler

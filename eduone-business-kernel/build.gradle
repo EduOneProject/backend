@@ -18,7 +18,9 @@ dependencies {
     implementation(libs.kaptcha) {
         exclude(group: "javax.servlet", module: "javax.servlet-api")
     }
-    implementation(libs.axonSpringBootStarter)
+    implementation(libs.axonSpringBootStarter) {
+        exclude(group: "org.axonframework", module: "axon-server-connector")
+    }
     implementation(libs.ip4j)
     implementation(platform(libs.mybatisPlusBom))
     implementation(libs.mybatisPlusCore)

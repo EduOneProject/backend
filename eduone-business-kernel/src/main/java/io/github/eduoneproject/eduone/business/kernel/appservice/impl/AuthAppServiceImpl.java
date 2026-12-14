@@ -19,7 +19,7 @@ import io.github.eduoneproject.eduone.common.util.IdUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.axonframework.messaging.commandhandling.gateway.CommandGateway;
+import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
