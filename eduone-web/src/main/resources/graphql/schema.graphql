@@ -83,6 +83,34 @@ type RegionTreeResponse @type(value: "io.github.eduoneproject.eduone.query.gatew
     status: String
 }
 
+"""角色信息响应体"""
+type RoleResponse @type(value: "io.github.eduoneproject.eduone.query.gateway.response.role.RoleResponse") {
+    """角色ID"""
+    id: String
+    """角色编码"""
+    roleCode: String
+    """角色名称"""
+    roleName: String
+    """角色类型"""
+    roleType: String
+    """数据范围"""
+    dataScope: String
+    """排序"""
+    sort: Int
+    """状态"""
+    status: String
+    """描述"""
+    description: String
+    """更新人用户ID"""
+    updateUserId: String
+    """更新时间"""
+    updateTime: DateTime
+    """创建人用户ID"""
+    createUserId: String
+    """创建时间"""
+    createTime: DateTime
+}
+
 """轮换令牌响应"""
 type RotateAccessTokenResponse @type(value: "io.github.eduoneproject.eduone.business.gateway.response.RotateAccessTokenResponse") {
     """访问令牌"""
@@ -143,6 +171,24 @@ input BusinessDictionaryTypeSortRequest @type(value: "io.github.eduoneproject.ed
     direction: OrderDirection
 }
 
+"""创建角色请求体"""
+input CreateRoleRequest @type(value: "io.github.eduoneproject.eduone.business.gateway.request.CreateRoleRequest") {
+    """角色编码"""
+    roleCode: String
+    """角色名称"""
+    roleName: String
+    """角色类型"""
+    roleType: String
+    """数据范围"""
+    dataScope: String
+    """排序"""
+    sort: Int
+    """状态"""
+    status: String
+    """描述"""
+    description: String
+}
+
 """验证图形验证码请求体"""
 input ImageCaptchaValidRequest @type(value: "io.github.eduoneproject.eduone.business.gateway.request.ImageCaptchaValidRequest") {
     """验证场景"""
@@ -185,6 +231,48 @@ input RegionTreeQueryRequest @type(value: "io.github.eduoneproject.eduone.query.
     status: String
 }
 
+"""角色查询条件请求体"""
+input RoleRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.request.role.RoleRequest") {
+    """角色ID集合"""
+    idList: [String]
+    """角色编码"""
+    roleCode: String
+    """角色名称"""
+    roleName: String
+    """角色类型"""
+    roleType: String
+    """数据范围"""
+    dataScope: String
+    """状态"""
+    status: String
+}
+
+"""角色排序条件请求体"""
+input RoleSortRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.request.role.RoleSortRequest") {
+    """排序字段"""
+    field: RoleSortField
+    """排序方向"""
+    direction: OrderDirection
+}
+
+"""更新角色请求体"""
+input UpdateRoleRequest @type(value: "io.github.eduoneproject.eduone.business.gateway.request.UpdateRoleRequest") {
+    """角色ID"""
+    id: String
+    """角色编码"""
+    roleCode: String
+    """角色名称"""
+    roleName: String
+    """角色类型"""
+    roleType: String
+    """数据范围"""
+    dataScope: String
+    """排序"""
+    sort: Int
+    """描述"""
+    description: String
+}
+
 """业务字典排序字段枚举"""
 enum BusinessDictionarySortField @type(value: "io.github.eduoneproject.eduone.query.kernel.repository.dictionary.enums.BusinessDictionarySortField") {
     """排序"""
@@ -205,4 +293,12 @@ enum OrderDirection @type(value: "io.github.eduoneproject.eduone.query.common.do
     ASC
     """降序"""
     DESC
+}
+
+"""角色排序字段枚举"""
+enum RoleSortField @type(value: "io.github.eduoneproject.eduone.query.kernel.repository.role.enums.RoleSortField") {
+    """排序"""
+    SORT
+    """创建时间"""
+    CREATE_TIME
 }

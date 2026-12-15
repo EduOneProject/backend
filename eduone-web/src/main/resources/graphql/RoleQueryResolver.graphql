@@ -1,0 +1,19 @@
+extend type Query {
+    """
+    查询角色
+
+    @param request 查询参数
+    @param sortList 排序参数
+    @return 角色列表
+    """
+    listRole(request: RoleRequest, sortList: [RoleSortRequest]): [RoleResponse]
+    """
+    分页查询角色
+
+    @param page 分页参数
+    @param request 查询参数
+    @param sortList 排序参数
+    @return 角色列表
+    """
+    pageRole(page: PageRequest, request: RoleRequest, sortList: [RoleSortRequest]): RoleResponseDataPage @page(for: "RoleResponse")
+}

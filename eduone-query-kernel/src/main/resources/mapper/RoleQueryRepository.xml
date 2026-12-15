@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.eduoneproject.eduone.query.kernel.repository.role.RoleQueryRepository">
+    <!-- 查询角色列表 -->
+    <select id="selectList"
+            resultType="io.github.eduoneproject.eduone.query.kernel.repository.role.dto.RoleDto">
+        <include refid="selectSQL"/>
+        <include refid="selectCondition"/>
+        <include refid="orderCondition"/>
+    </select>
+
+    <!-- 基础查询SQL -->
+    <sql id="selectSQL">
+        SELECT roleTable.`id`             AS 'id',
+               roleTable.`role_code`      AS 'roleCode',
+               roleTable.`role_name`      AS 'roleName',
+               roleTable.`role_type`      AS 'roleType',
+               roleTable.`data_scope`     AS 'dataScope',
+               roleTable.`sort`           AS 'sort',
+               roleTable.`status`         AS 'status',
+               roleTable.`description`    AS 'description',
+               roleTable.`create_user_id` AS 'createUserId',
+               roleTable.`create_time`    AS 'createTime',
+               roleTable.`update_user_id` AS 'updateUserId',
+               roleTable.`update_time`    AS 'updateTime'
+        FROM bds_role roleTable
+    </sql>
+
+    <!-- 查询条件 -->
+    <sql id="selectCondition">
+        <where>
+            roleTable.`is_deleted` = 0
+            <!-- 角色ID列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.idList)">
+                AND roleTable.`id` IN
+                <foreach item="item" collection="param.idList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <!-- 角色编码 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.roleCode)">
+                AND roleTable.`role_code` LIKE CONCAT('%', #{param.roleCode}, '%')
+            </if>
+            <!-- 角色名称 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.roleName)">
+                AND roleTable.`role_name` LIKE CONCAT('%', #{param.roleName}, '%')
+            </if>
+            <!-- 角色类型 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.roleType)">
+                AND roleTable.`role_type` = #{param.roleType}
+            </if>
+            <!-- 数据范围 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.dataScope)">
+                AND roleTable.`data_scope` = #{param.dataScope}
+            </if>
+            <!-- 状态 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.status)">
+                AND roleTable.`status` = #{param.status}
+            </if>
+            <!-- 数据权限：锚点为创建人 -->
+            <choose>
+                <!-- 全量可见，不追加条件 -->
+                <when test="param.scope != null and param.scope.isAll()"/>
+                <!-- 仅本人创建的数据可见 -->
+                <when test="param.scope != null and param.scope.isSelf()">
+                    AND roleTable.`create_user_id` = #{param.scope.ownerId}
+                </when>
+                <!-- 无可见数据，范围缺失时同样拒绝返回 -->
+                <otherwise>
+                    AND 1 = 0
+                </otherwise>
+            </choose>
+        </where>
+    </sql>
+
+    <!-- 排序条件 -->
+    <sql id="orderCondition">
+        <choose>
+            <when test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(sortList)">
+                <trim prefix="ORDER BY ">
+                    <foreach item="item" collection="sortList" separator=",">
+                        <!-- 排序 -->
+                        <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.role.enums.RoleSortField@SORT">
+                            roleTable.`sort` ${item.direction}
+                        </if>
+                        <!-- 创建时间 -->
+                        <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.role.enums.RoleSortField@CREATE_TIME">
+                            roleTable.`create_time` ${item.direction}
+                        </if>
+                    </foreach>
+                    <trim prefix=",">
+                        roleTable.`id`
+                    </trim>
+                </trim>
+            </when>
+            <otherwise>
+                ORDER BY roleTable.`id`
+            </otherwise>
+        </choose>
+    </sql>
+</mapper>

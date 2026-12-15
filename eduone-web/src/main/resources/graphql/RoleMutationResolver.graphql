@@ -1,0 +1,37 @@
+extend type Mutation {
+    """
+    创建角色
+
+    @param request 创建角色请求参数
+    @return 角色ID
+    """
+    createRole(request: CreateRoleRequest): StringBusinessResponse @commonBusinessResponse(for: "String")
+    """
+    删除角色
+
+    @param id 角色ID
+    @return 是否删除成功
+    """
+    deleteRole(id: String): BooleanBusinessResponse @commonBusinessResponse(for: "Boolean")
+    """
+    停用角色
+
+    @param id 角色ID
+    @return 是否停用成功
+    """
+    disableRole(id: String): BooleanBusinessResponse @commonBusinessResponse(for: "Boolean")
+    """
+    启用角色
+
+    @param id 角色ID
+    @return 是否启用成功
+    """
+    enableRole(id: String): BooleanBusinessResponse @commonBusinessResponse(for: "Boolean")
+    """
+    更新角色
+
+    @param request 更新角色请求参数
+    @return 是否更新成功
+    """
+    updateRole(request: UpdateRoleRequest): BooleanBusinessResponse @commonBusinessResponse(for: "Boolean")
+}
