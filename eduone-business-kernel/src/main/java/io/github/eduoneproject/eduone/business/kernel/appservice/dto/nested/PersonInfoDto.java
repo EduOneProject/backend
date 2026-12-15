@@ -1,6 +1,7 @@
 package io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested;
 
 import io.github.eduoneproject.eduone.domain.api.person.consts.Gender;
+import io.github.eduoneproject.eduone.domain.api.person.consts.IdCardType;
 import lombok.Data;
 
 import java.io.Serializable;
@@ -26,6 +27,18 @@ public class PersonInfoDto implements Serializable {
      * 昵称
      */
     private String nickName;
+
+    /**
+     * 证件类型
+     *
+     * @see IdCardType
+     */
+    private String idCardType;
+
+    /**
+     * 证件号
+     */
+    private String idCard;
 
     /**
      * 性别

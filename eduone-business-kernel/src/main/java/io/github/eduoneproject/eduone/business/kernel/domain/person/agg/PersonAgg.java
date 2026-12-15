@@ -45,6 +45,18 @@ public class PersonAgg {
     private String nickName;
 
     /**
+     * 证件类型
+     *
+     * @see io.github.eduoneproject.eduone.domain.api.person.consts.IdCardType
+     */
+    private String idCardType;
+
+    /**
+     * 证件号
+     */
+    private String idCard;
+
+    /**
      * 性别
      *
      * @see io.github.eduoneproject.eduone.domain.api.person.consts.Gender
@@ -91,6 +103,8 @@ public class PersonAgg {
         event.setPersonNo(command.getPersonNo());
         event.setRealName(command.getRealName());
         event.setNickName(command.getNickName());
+        event.setIdCardType(command.getIdCardType());
+        event.setIdCard(command.getIdCard());
         event.setGender(command.getGender());
         event.setMobile(command.getMobile());
         event.setEmail(command.getEmail());
@@ -106,6 +120,8 @@ public class PersonAgg {
         event.setPersonNo(command.getPersonNo());
         event.setRealName(command.getRealName());
         event.setNickName(command.getNickName());
+        event.setIdCardType(command.getIdCardType());
+        event.setIdCard(command.getIdCard());
         event.setGender(command.getGender());
         event.setMobile(command.getMobile());
         event.setEmail(command.getEmail());
@@ -128,6 +144,8 @@ public class PersonAgg {
         this.personNo = event.getPersonNo();
         this.realName = event.getRealName();
         this.nickName = event.getNickName();
+        this.idCardType = event.getIdCardType();
+        this.idCard = event.getIdCard();
         this.gender = event.getGender();
         this.mobile = event.getMobile();
         this.email = event.getEmail();
@@ -143,6 +161,8 @@ public class PersonAgg {
         this.personNo = event.getPersonNo();
         this.realName = event.getRealName();
         this.nickName = event.getNickName();
+        this.idCardType = event.getIdCardType();
+        this.idCard = event.getIdCard();
         this.gender = event.getGender();
         this.mobile = event.getMobile();
         this.email = event.getEmail();

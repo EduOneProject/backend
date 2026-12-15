@@ -104,6 +104,10 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
         if (command.getPersonInfo() == null || command.getUserInfo() == null || command.getAccountInfo() == null) {
             throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "人员、用户、账号信息不能为空");
         }
+        if (StringUtils.isNotBlank(command.getPersonInfo().getIdCardType())
+                && StringUtils.isBlank(command.getPersonInfo().getIdCard())) {
+            throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "证件类型不为空时，证件号不能为空");
+        }
         List<UserAuthInfoDto> userAuthInfoList = command.getUserAuthInfoList();
         if (userAuthInfoList == null) {
             return;
@@ -212,6 +216,8 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
         command.setPersonNo(personInfo.getPersonNo());
         command.setRealName(personInfo.getRealName());
         command.setNickName(personInfo.getNickName());
+        command.setIdCardType(personInfo.getIdCardType());
+        command.setIdCard(personInfo.getIdCard());
         command.setGender(personInfo.getGender());
         command.setMobile(personInfo.getMobile());
         command.setEmail(personInfo.getEmail());

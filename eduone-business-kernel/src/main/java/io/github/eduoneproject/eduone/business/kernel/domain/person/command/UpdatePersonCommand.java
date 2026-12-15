@@ -1,6 +1,7 @@
 package io.github.eduoneproject.eduone.business.kernel.domain.person.command;
 
 import io.github.eduoneproject.eduone.domain.api.person.consts.Gender;
+import io.github.eduoneproject.eduone.domain.api.person.consts.IdCardType;
 import lombok.Data;
 import org.axonframework.modelling.command.TargetAggregateIdentifier;
 
@@ -34,6 +35,18 @@ public class UpdatePersonCommand implements Serializable {
      * 昵称
      */
     private String nickName;
+
+    /**
+     * 证件类型
+     *
+     * @see IdCardType
+     */
+    private String idCardType;
+
+    /**
+     * 证件号
+     */
+    private String idCard;
 
     /**
      * 性别

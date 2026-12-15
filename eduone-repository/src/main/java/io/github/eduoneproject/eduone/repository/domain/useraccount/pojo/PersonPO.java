@@ -48,6 +48,20 @@ public class PersonPO implements Serializable {
     private String nickName;
 
     /**
+     * 证件类型
+     *
+     * @see io.github.eduoneproject.eduone.domain.api.person.consts.IdCardType
+     */
+    @TableField("id_card_type")
+    private String idCardType;
+
+    /**
+     * 证件号
+     */
+    @TableField("id_card")
+    private String idCard;
+
+    /**
      * 性别
      */
     @TableField("gender")
