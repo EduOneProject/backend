@@ -10,7 +10,7 @@
           AND accountRole.`status` = '1'
           AND (accountRole.`expire_time` IS NULL OR accountRole.`expire_time` > NOW())
           AND role.`is_deleted` = 0
-          AND role.`status` = '1'
+          AND role.`status` = 'ACTIVE'
           AND role.`data_scope` IS NOT NULL
     </select>
 </mapper>
