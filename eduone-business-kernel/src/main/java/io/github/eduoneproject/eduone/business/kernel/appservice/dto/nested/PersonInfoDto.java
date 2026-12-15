@@ -1,0 +1,51 @@
+package io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested;
+
+import io.github.eduoneproject.eduone.domain.api.person.consts.Gender;
+import lombok.Data;
+
+import java.io.Serializable;
+
+/**
+ * 人员信息
+ *
+ * @author summerain0
+ */
+@Data
+public class PersonInfoDto implements Serializable {
+    /**
+     * 人员编号
+     */
+    private String personNo;
+
+    /**
+     * 真实姓名
+     */
+    private String realName;
+
+    /**
+     * 昵称
+     */
+    private String nickName;
+
+    /**
+     * 性别
+     *
+     * @see Gender
+     */
+    private String gender;
+
+    /**
+     * 手机号
+     */
+    private String mobile;
+
+    /**
+     * 邮箱
+     */
+    private String email;
+
+    /**
+     * 备注
+     */
+    private String remark;
+}
