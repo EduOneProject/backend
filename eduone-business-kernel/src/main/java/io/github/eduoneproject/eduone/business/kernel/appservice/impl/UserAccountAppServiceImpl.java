@@ -15,6 +15,7 @@ import io.github.eduoneproject.eduone.business.kernel.domain.account.command.Ena
 import io.github.eduoneproject.eduone.business.kernel.domain.person.command.CreatePersonCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.person.command.DeletePersonCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.*;
+import io.github.eduoneproject.eduone.business.kernel.service.UserAuthLockService;
 import io.github.eduoneproject.eduone.common.consts.CommonExceptionCode;
 import io.github.eduoneproject.eduone.common.exception.BasicRuntimeException;
 import io.github.eduoneproject.eduone.common.util.IdUtils;
@@ -44,6 +45,7 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
     private final CommandGateway commandGateway;
     private final UserAccountQueryApi userAccountQueryApi;
     private final PasswordEncoder passwordEncoder;
+    private final UserAuthLockService userAuthLockService;
 
     /**
      * 申请用户账号
@@ -134,6 +136,11 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
             command.setAuthSecret(encodedPassword);
             command.setUpdateTime(updateTime);
             commandGateway.sendAndWait(command);
+        }
+
+        // 修改密码后重置所有认证方式的连续失败次数并解除锁定
+        for (UserAuthView userAuthView : userAuthViewList) {
+            userAuthLockService.reset(userAuthView.getId());
         }
 
         log.info("用户密码修改成功，userId={}, authCount={}", userId, userAuthViewList.size());
@@ -444,8 +451,6 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
         command.setAuthType(authInfo.getAuthType());
         command.setAuthKey(authInfo.getAuthKey());
         command.setAuthSecret(authInfo.getAuthSecret());
-        command.setFailCount(authInfo.getFailCount());
-        command.setMaxFailCount(authInfo.getMaxFailCount());
         command.setExpireTime(authInfo.getExpireTime());
         command.setCreateTime(createTime);
         return command;

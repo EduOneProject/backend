@@ -31,16 +31,6 @@ public class UserAuthInfoDto implements Serializable {
     private String authSecret;
 
     /**
-     * 连续失败次数
-     */
-    private Integer failCount;
-
-    /**
-     * 最大失败次数
-     */
-    private Integer maxFailCount;
-
-    /**
      * 凭据过期时间
      */
     private OffsetDateTime expireTime;

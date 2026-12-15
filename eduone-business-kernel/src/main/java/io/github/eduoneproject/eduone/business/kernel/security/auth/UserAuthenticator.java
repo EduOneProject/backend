@@ -2,6 +2,7 @@ package io.github.eduoneproject.eduone.business.kernel.security.auth;
 
 import io.github.eduoneproject.eduone.business.common.consts.BusinessExceptionCode;
 import io.github.eduoneproject.eduone.business.kernel.security.model.UserPrincipal;
+import io.github.eduoneproject.eduone.business.kernel.service.UserAuthLockService;
 import io.github.eduoneproject.eduone.common.consts.CommonExceptionCode;
 import io.github.eduoneproject.eduone.common.exception.BasicRuntimeException;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
@@ -31,6 +32,7 @@ import java.util.Objects;
 public class UserAuthenticator {
     private final PasswordEncoder passwordEncoder;
     private final UserAccountQueryApi userAccountQueryApi;
+    private final UserAuthLockService userAuthLockService;
 
     /**
      * 认证
@@ -54,17 +56,20 @@ public class UserAuthenticator {
             throw new BasicRuntimeException(BusinessExceptionCode.ACCOUNT_NOT_FOUND.getCode(), BusinessExceptionCode.ACCOUNT_NOT_FOUND.getDescription());
         }
 
-        // 验证密码
-        boolean passwordMatch = passwordEncoder.matches(rawPassword, userAuthView.getAuthSecret());
-        if (!passwordMatch) {
-            throw new BasicRuntimeException(BusinessExceptionCode.ACCOUNT_PASSWORD_INVALID.getCode(), BusinessExceptionCode.ACCOUNT_PASSWORD_INVALID.getDescription());
-        }
         // 检查用户认证状态
         if (Objects.equals(userAuthView.getStatus(), UserAuthStatus.INACTIVE.getCode())) {
             throw new BasicRuntimeException(BusinessExceptionCode.USER_AUTH_INACTIVE.getCode(), BusinessExceptionCode.USER_AUTH_INACTIVE.getDescription());
         }
-        if (Objects.equals(userAuthView.getStatus(), UserAuthStatus.LOCKED.getCode())) {
+        // 检查认证方式是否已锁定
+        if (userAuthLockService.isLocked(userAuthView.getId())) {
             throw new BasicRuntimeException(BusinessExceptionCode.USER_AUTH_LOCKED.getCode(), BusinessExceptionCode.USER_AUTH_LOCKED.getDescription());
+        }
+
+        // 验证密码，认证失败时累计连续失败次数，达到上限则锁定当前认证方式
+        boolean passwordMatch = passwordEncoder.matches(rawPassword, userAuthView.getAuthSecret());
+        if (!passwordMatch) {
+            userAuthLockService.recordFailure(userAuthView.getId());
+            throw new BasicRuntimeException(BusinessExceptionCode.ACCOUNT_PASSWORD_INVALID.getCode(), BusinessExceptionCode.ACCOUNT_PASSWORD_INVALID.getDescription());
         }
 
         UserView userInfoView = userAccountQueryApi.getUserInfoById(userAuthView.getUserId());
@@ -90,6 +95,9 @@ public class UserAuthenticator {
         if (Objects.equals(accountInfoView.getStatus(), AccountStatus.LOCKED.getCode())) {
             throw new BasicRuntimeException(BusinessExceptionCode.ACCOUNT_LOCKED.getCode(), BusinessExceptionCode.ACCOUNT_LOCKED.getDescription());
         }
+
+        // 认证成功，重置连续失败次数
+        userAuthLockService.reset(userAuthView.getId());
 
         UserPrincipal principal = UserPrincipal.of(userInfoView.getId(), accountInfoView.getId());
         return new PrincipalAuthenticationToken(principal, Collections.emptyList());

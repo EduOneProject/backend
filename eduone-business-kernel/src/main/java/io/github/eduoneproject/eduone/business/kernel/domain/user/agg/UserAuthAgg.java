@@ -3,17 +3,13 @@ package io.github.eduoneproject.eduone.business.kernel.domain.user.agg;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.CreateUserAuthCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.DisableUserAuthCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.EnableUserAuthCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.user.command.LockUserAuthCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.RemoveUserAuthCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.user.command.UnlockUserAuthCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.UpdateUserAuthCommand;
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthStatus;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthCreatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthDisabledEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthEnabledEvent;
-import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthLockedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthRemovedEvent;
-import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUnlockedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUpdatedEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.commandhandling.CommandHandler;
@@ -61,21 +57,6 @@ public class UserAuthAgg {
     private String authSecret;
 
     /**
-     * 连续失败次数
-     */
-    private Integer failCount;
-
-    /**
-     * 最大失败次数
-     */
-    private Integer maxFailCount;
-
-    /**
-     * 锁定截止时间
-     */
-    private OffsetDateTime lockUntil;
-
-    /**
      * 状态
      *
      * @see UserAuthStatus
@@ -113,8 +94,6 @@ public class UserAuthAgg {
         event.setAuthType(command.getAuthType());
         event.setAuthKey(command.getAuthKey());
         event.setAuthSecret(command.getAuthSecret());
-        event.setFailCount(command.getFailCount());
-        event.setMaxFailCount(command.getMaxFailCount());
         event.setExpireTime(command.getExpireTime());
         event.setCreateTime(command.getCreateTime());
         AggregateLifecycle.apply(event);
@@ -148,25 +127,6 @@ public class UserAuthAgg {
     }
 
     @CommandHandler
-    public void handle(LockUserAuthCommand command) {
-        UserAuthLockedEvent event = new UserAuthLockedEvent();
-        event.setAuthId(command.getAuthId());
-        event.setUserId(command.getUserId());
-        event.setFailCount(command.getFailCount());
-        event.setLockUntil(command.getLockUntil());
-        AggregateLifecycle.apply(event);
-    }
-
-    @CommandHandler
-    public void handle(UnlockUserAuthCommand command) {
-        UserAuthUnlockedEvent event = new UserAuthUnlockedEvent();
-        event.setAuthId(command.getAuthId());
-        event.setUserId(command.getUserId());
-        event.setUnlockTime(command.getUnlockTime());
-        AggregateLifecycle.apply(event);
-    }
-
-    @CommandHandler
     public void handle(UpdateUserAuthCommand command) {
         UserAuthUpdatedEvent event = new UserAuthUpdatedEvent();
         event.setAuthId(command.getAuthId());
@@ -183,8 +143,6 @@ public class UserAuthAgg {
         this.authType = event.getAuthType();
         this.authKey = event.getAuthKey();
         this.authSecret = event.getAuthSecret();
-        this.failCount = event.getFailCount();
-        this.maxFailCount = event.getMaxFailCount();
         this.status = UserAuthStatus.Projection.of(event).getCode();
         this.expireTime = event.getExpireTime();
         this.createTime = event.getCreateTime();
@@ -211,23 +169,6 @@ public class UserAuthAgg {
         this.authId = event.getAuthId();
         this.status = UserAuthStatus.Projection.of(event).getCode();
         this.updateTime = event.getDisableTime();
-    }
-
-    @EventSourcingHandler
-    public void on(UserAuthLockedEvent event) {
-        this.authId = event.getAuthId();
-        this.status = UserAuthStatus.Projection.of(event).getCode();
-        this.failCount = event.getFailCount();
-        this.lockUntil = event.getLockUntil();
-    }
-
-    @EventSourcingHandler
-    public void on(UserAuthUnlockedEvent event) {
-        this.authId = event.getAuthId();
-        this.status = UserAuthStatus.Projection.of(event).getCode();
-        this.failCount = 0;
-        this.lockUntil = null;
-        this.updateTime = event.getUnlockTime();
     }
 
     @EventSourcingHandler

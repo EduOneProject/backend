@@ -1,14 +1,11 @@
 package io.github.eduoneproject.eduone.repository.domain.useraccount.projection;
 
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthStatus;
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserStatus;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthCreatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthDisabledEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthEnabledEvent;
-import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthLockedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthRemovedEvent;
-import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUnlockedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUpdatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserCreatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserDeletedEvent;
@@ -96,8 +93,6 @@ public class UserProjection {
         entity.setAuthType(event.getAuthType());
         entity.setAuthKey(event.getAuthKey());
         entity.setAuthSecret(event.getAuthSecret());
-        entity.setFailCount(event.getFailCount());
-        entity.setMaxFailCount(event.getMaxFailCount());
         entity.setStatus(UserAuthStatus.Projection.of(event).getCode());
         entity.setExpireTime(event.getExpireTime());
         entity.setCreateTime(event.getCreateTime());
@@ -126,27 +121,6 @@ public class UserProjection {
         entity.setStatus(UserAuthStatus.Projection.of(event).getCode());
         entity.setUpdateTime(event.getDisableTime());
         userAuthRepository.updateById(entity);
-    }
-
-    @EventHandler
-    public void on(UserAuthLockedEvent event) {
-        UserAuthPO entity = new UserAuthPO();
-        entity.setId(event.getAuthId());
-        entity.setStatus(UserAuthStatus.Projection.of(event).getCode());
-        entity.setFailCount(event.getFailCount());
-        entity.setLockUntil(event.getLockUntil());
-        userAuthRepository.updateById(entity);
-    }
-
-    @EventHandler
-    public void on(UserAuthUnlockedEvent event) {
-        LambdaUpdateWrapper<UserAuthPO> updateWrapper = new LambdaUpdateWrapper<>();
-        updateWrapper.eq(UserAuthPO::getId, event.getAuthId());
-        updateWrapper.set(UserAuthPO::getStatus, UserAuthStatus.Projection.of(event).getCode());
-        updateWrapper.set(UserAuthPO::getFailCount, 0);
-        updateWrapper.set(UserAuthPO::getLockUntil, null);
-        updateWrapper.set(UserAuthPO::getUpdateTime, event.getUnlockTime());
-        userAuthRepository.update(updateWrapper);
     }
 
     @EventHandler

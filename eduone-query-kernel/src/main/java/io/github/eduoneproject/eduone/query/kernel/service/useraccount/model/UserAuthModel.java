@@ -42,21 +42,6 @@ public class UserAuthModel implements Serializable {
     private String authSecret;
 
     /**
-     * 连续失败次数
-     */
-    private Integer failCount;
-
-    /**
-     * 最大失败次数
-     */
-    private Integer maxFailCount;
-
-    /**
-     * 锁定截止时间
-     */
-    private OffsetDateTime lockUntil;
-
-    /**
      * 最后认证时间
      */
     private OffsetDateTime lastAuthTime;

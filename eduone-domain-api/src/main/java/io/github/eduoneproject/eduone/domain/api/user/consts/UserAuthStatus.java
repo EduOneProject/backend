@@ -10,8 +10,7 @@ import lombok.Getter;
  */
 public enum UserAuthStatus {
     ACTIVE("ACTIVE", "正常"),
-    INACTIVE("INACTIVE", "禁用"),
-    LOCKED("LOCKED", "冻结");
+    INACTIVE("INACTIVE", "禁用");
 
     /**
      * 状态码
@@ -50,14 +49,6 @@ public enum UserAuthStatus {
 
         public static UserAuthStatus of(@SuppressWarnings("unused") UserAuthDisabledEvent event) {
             return INACTIVE;
-        }
-
-        public static UserAuthStatus of(@SuppressWarnings("unused") UserAuthLockedEvent event) {
-            return LOCKED;
-        }
-
-        public static UserAuthStatus of(@SuppressWarnings("unused") UserAuthUnlockedEvent event) {
-            return ACTIVE;
         }
     }
 }

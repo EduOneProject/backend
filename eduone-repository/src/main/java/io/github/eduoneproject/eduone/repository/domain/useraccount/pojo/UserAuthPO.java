@@ -53,24 +53,6 @@ public class UserAuthPO implements Serializable {
     private String authSecret;
 
     /**
-     * 连续失败次数
-     */
-    @TableField("fail_count")
-    private Integer failCount;
-
-    /**
-     * 最大失败次数
-     */
-    @TableField("max_fail_count")
-    private Integer maxFailCount;
-
-    /**
-     * 锁定截止时间
-     */
-    @TableField("lock_until")
-    private OffsetDateTime lockUntil;
-
-    /**
      * 最后认证时间
      */
     @TableField("last_auth_time")

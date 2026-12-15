@@ -19,9 +19,6 @@ public class UserAuthAssembler {
         model.setAuthType(dto.getAuthType());
         model.setAuthKey(dto.getAuthKey());
         model.setAuthSecret(dto.getAuthSecret());
-        model.setFailCount(dto.getFailCount());
-        model.setMaxFailCount(dto.getMaxFailCount());
-        model.setLockUntil(dto.getLockUntil());
         model.setLastAuthTime(dto.getLastAuthTime());
         model.setLastAuthIp(dto.getLastAuthIp());
         model.setStatus(dto.getStatus());

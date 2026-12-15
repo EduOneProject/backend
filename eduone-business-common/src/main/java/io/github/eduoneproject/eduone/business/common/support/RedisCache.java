@@ -76,4 +76,29 @@ public class RedisCache {
     public boolean existsKey(String key) {
         return redisTemplate.hasKey(REDIS_KEY_PREFIX + key);
     }
+
+    /**
+     * 递增缓存值
+     *
+     * @param key      键
+     * @param duration 过期时间
+     * @return 递增后的值
+     */
+    public Long incrementCacheObject(@NonNull String key, Duration duration) {
+        String cacheKey = REDIS_KEY_PREFIX + key;
+        Long value = redisTemplate.opsForValue().increment(cacheKey);
+        redisTemplate.expire(cacheKey, duration);
+        return value;
+    }
+
+    /**
+     * 获取计数缓存值
+     *
+     * @param key 键
+     * @return 计数值，缓存不存在时返回0
+     */
+    public long getCounterObject(@NonNull String key) {
+        Object value = redisTemplate.opsForValue().get(REDIS_KEY_PREFIX + key);
+        return value == null ? 0L : Long.parseLong(value.toString());
+    }
 }

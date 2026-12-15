@@ -32,6 +32,11 @@ expiration:
   refresh-token-rotate-grace-window: 30s
   verification-context-admin-login: 5m
 
+# 认证锁定配置
+auth-lock:
+  max-fail-count: 5
+  duration: 15m
+
 # 前端应用相关配置
 frontend-application:
   verification-context:
