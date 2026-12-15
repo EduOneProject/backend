@@ -232,7 +232,7 @@ CREATE TABLE `bds_account_role`
     `grant_by`    varchar(32)  DEFAULT NULL COMMENT '授权人',
     `grant_time`  datetime(3)  DEFAULT NULL COMMENT '授权时间',
     `expire_time` datetime(3)  DEFAULT NULL COMMENT '授权过期时间',
-    `status`      varchar(100) DEFAULT '1' COMMENT '状态',
+    `status`      varchar(100) DEFAULT 'ACTIVE' COMMENT '状态',
     `create_time` datetime(3)  DEFAULT NULL COMMENT '创建时间',
     `update_time` datetime(3)  DEFAULT NULL COMMENT '更新时间',
     PRIMARY KEY (`id`)

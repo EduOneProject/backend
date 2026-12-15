@@ -1,9 +1,12 @@
 package io.github.eduoneproject.eduone.business.kernel.domain.account.agg;
 
 import io.github.eduoneproject.eduone.business.kernel.domain.account.command.*;
+import io.github.eduoneproject.eduone.common.util.IdUtils;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountChannel;
+import io.github.eduoneproject.eduone.domain.api.account.consts.AccountRoleStatus;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
 import io.github.eduoneproject.eduone.domain.api.account.event.*;
+import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
@@ -12,6 +15,8 @@ import org.axonframework.modelling.command.AggregateLifecycle;
 import org.axonframework.spring.stereotype.Aggregate;
 
 import java.time.OffsetDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * 账户聚合根
@@ -75,6 +80,13 @@ public class AccountAgg {
      * 是否删除
      */
     private Boolean deleted;
+
+    /**
+     * 账号角色关联信息，key为角色ID
+     *
+     * @see AccountRoleStatus
+     */
+    private final Map<String, AccountRoleState> accountRoles = new HashMap<>();
 
     public AccountAgg() {
     }
@@ -143,6 +155,66 @@ public class AccountAgg {
         AggregateLifecycle.apply(event);
     }
 
+    @CommandHandler
+    public void handle(GrantAccountRoleCommand command) {
+        if (accountRoles.containsKey(command.getRoleId())) {
+            log.info("账号已拥有该角色，忽略重复授权命令，accountId={}, roleId={}", command.getId(), command.getRoleId());
+            return;
+        }
+        AccountRoleGrantedEvent event = new AccountRoleGrantedEvent();
+        event.setId(IdUtils.simpleUuid());
+        event.setAccountId(command.getId());
+        event.setRoleId(command.getRoleId());
+        event.setGrantTime(command.getGrantTime());
+        event.setExpireTime(command.getExpireTime());
+        AggregateLifecycle.apply(event);
+    }
+
+    @CommandHandler
+    public void handle(RevokeAccountRoleCommand command) {
+        AccountRoleState accountRole = accountRoles.get(command.getRoleId());
+        if (accountRole == null) {
+            log.warn("账号未拥有该角色，忽略取消授权命令，accountId={}, roleId={}", command.getId(), command.getRoleId());
+            return;
+        }
+        AccountRoleRevokedEvent event = new AccountRoleRevokedEvent();
+        event.setId(accountRole.getId());
+        event.setAccountId(command.getId());
+        event.setRoleId(command.getRoleId());
+        event.setRevokeTime(command.getRevokeTime());
+        AggregateLifecycle.apply(event);
+    }
+
+    @CommandHandler
+    public void handle(EnableAccountRoleCommand command) {
+        AccountRoleState accountRole = accountRoles.get(command.getRoleId());
+        if (accountRole == null) {
+            log.warn("账号未拥有该角色，忽略启用角色命令，accountId={}, roleId={}", command.getId(), command.getRoleId());
+            return;
+        }
+        AccountRoleEnabledEvent event = new AccountRoleEnabledEvent();
+        event.setId(accountRole.getId());
+        event.setAccountId(command.getId());
+        event.setRoleId(command.getRoleId());
+        event.setEnableTime(command.getEnableTime());
+        AggregateLifecycle.apply(event);
+    }
+
+    @CommandHandler
+    public void handle(DisableAccountRoleCommand command) {
+        AccountRoleState accountRole = accountRoles.get(command.getRoleId());
+        if (accountRole == null) {
+            log.warn("账号未拥有该角色，忽略停用角色命令，accountId={}, roleId={}", command.getId(), command.getRoleId());
+            return;
+        }
+        AccountRoleDisabledEvent event = new AccountRoleDisabledEvent();
+        event.setId(accountRole.getId());
+        event.setAccountId(command.getId());
+        event.setRoleId(command.getRoleId());
+        event.setDisableTime(command.getDisableTime());
+        AggregateLifecycle.apply(event);
+    }
+
     @EventSourcingHandler
     public void on(AccountCreatedEvent event) {
         this.id = event.getId();
@@ -196,5 +268,58 @@ public class AccountAgg {
         this.status = AccountStatus.Projection.of(event).getCode();
         this.lockTime = null;
         this.lockReason = null;
+    }
+
+    @EventSourcingHandler
+    public void on(AccountRoleGrantedEvent event) {
+        AccountRoleState accountRole = new AccountRoleState();
+        accountRole.setId(event.getId());
+        accountRole.setRoleId(event.getRoleId());
+        accountRole.setStatus(AccountRoleStatus.Projection.of(event).getCode());
+        this.accountRoles.put(event.getRoleId(), accountRole);
+    }
+
+    @EventSourcingHandler
+    public void on(AccountRoleRevokedEvent event) {
+        this.accountRoles.remove(event.getRoleId());
+    }
+
+    @EventSourcingHandler
+    public void on(AccountRoleEnabledEvent event) {
+        AccountRoleState accountRole = this.accountRoles.get(event.getRoleId());
+        if (accountRole != null) {
+            accountRole.setStatus(AccountRoleStatus.Projection.of(event).getCode());
+        }
+    }
+
+    @EventSourcingHandler
+    public void on(AccountRoleDisabledEvent event) {
+        AccountRoleState accountRole = this.accountRoles.get(event.getRoleId());
+        if (accountRole != null) {
+            accountRole.setStatus(AccountRoleStatus.Projection.of(event).getCode());
+        }
+    }
+
+    /**
+     * 账号角色关联状态
+     */
+    @Data
+    private static class AccountRoleState {
+        /**
+         * 账号角色ID
+         */
+        private String id;
+
+        /**
+         * 角色ID
+         */
+        private String roleId;
+
+        /**
+         * 状态
+         *
+         * @see AccountRoleStatus
+         */
+        private String status;
     }
 }
