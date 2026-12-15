@@ -171,6 +171,14 @@ input BusinessDictionaryTypeSortRequest @type(value: "io.github.eduoneproject.ed
     direction: OrderDirection
 }
 
+"""修改密码请求体"""
+input ChangePasswordRequest @type(value: "io.github.eduoneproject.eduone.business.gateway.request.ChangePasswordRequest") {
+    """原密码"""
+    oldPassword: String
+    """新密码"""
+    newPassword: String
+}
+
 """创建角色请求体"""
 input CreateRoleRequest @type(value: "io.github.eduoneproject.eduone.business.gateway.request.CreateRoleRequest") {
     """角色编码"""

@@ -1,5 +1,6 @@
 package io.github.eduoneproject.eduone.query.contract.adapter.impl;
 
+import io.github.eduoneproject.eduone.query.common.converter.CommonConverter;
 import io.github.eduoneproject.eduone.query.contract.UserAccountQueryApi;
 import io.github.eduoneproject.eduone.query.contract.adapter.assembler.AccountAdapterAssembler;
 import io.github.eduoneproject.eduone.query.contract.adapter.assembler.UserAdapterAssembler;
@@ -14,6 +15,9 @@ import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.Use
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 用户账户信息接口实现类
@@ -32,6 +36,18 @@ public class UserAccountQueryApiImpl implements UserAccountQueryApi {
         }
         UserAuthModel model = userAccountQueryService.getUniqueUserAuthInfo(authKey);
         return UserAuthAdapterAssembler.assemble(model);
+    }
+
+    @Override
+    public List<UserAuthView> listUserAuthInfoByUserId(String userId) {
+        if (StringUtils.isBlank(userId)) {
+            return Collections.emptyList();
+        }
+        List<UserAuthModel> modelList = userAccountQueryService.listUserAuthInfoByUserId(userId);
+        if (modelList == null || modelList.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return CommonConverter.convert(modelList, UserAuthAdapterAssembler::assemble);
     }
 
     @Override

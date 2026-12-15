@@ -5,7 +5,8 @@
     <select id="listUserAuth"
             parameterType="io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.UserAuthRParam"
             resultType="io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.UserAuthDto">
-        SELECT userAuth.`user_id`        AS 'userId',
+        SELECT userAuth.`id`             AS 'id',
+               userAuth.`user_id`        AS 'userId',
                userAuth.`auth_type`      AS 'authType',
                userAuth.`auth_key`       AS 'authKey',
                userAuth.`auth_secret`    AS 'authSecret',

@@ -1,5 +1,6 @@
 package io.github.eduoneproject.eduone.query.kernel.service.useraccount.impl;
 
+import io.github.eduoneproject.eduone.query.common.converter.CommonConverter;
 import io.github.eduoneproject.eduone.query.kernel.repository.user.UserQueryRepository;
 import io.github.eduoneproject.eduone.query.kernel.repository.user.dto.UserDto;
 import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.UserAccountQueryRepository;
@@ -19,6 +20,7 @@ import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -50,6 +52,20 @@ public class UserAccountQueryServiceImpl implements UserAccountQueryService {
         }
         UserAuthDto dto = dtoList.getFirst();
         return UserAuthAssembler.assemble(dto);
+    }
+
+    @Override
+    public List<UserAuthModel> listUserAuthInfoByUserId(String userId) {
+        if (StringUtils.isBlank(userId)) {
+            return Collections.emptyList();
+        }
+        UserAuthRParam userAuthRParam = new UserAuthRParam();
+        userAuthRParam.setUserIdList(Collections.singletonList(userId));
+        List<UserAuthDto> dtoList = userAccountQueryRepository.listUserAuth(userAuthRParam);
+        if (CollectionUtils.isEmpty(dtoList)) {
+            return Collections.emptyList();
+        }
+        return CommonConverter.convert(dtoList, UserAuthAssembler::assemble);
     }
 
     @Override

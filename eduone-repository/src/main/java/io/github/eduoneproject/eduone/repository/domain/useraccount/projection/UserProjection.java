@@ -8,6 +8,7 @@ import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthEnabledEvent
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthLockedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthRemovedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUnlockedEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUpdatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserCreatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserDeletedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserUpdatedEvent;
@@ -125,5 +126,14 @@ public class UserProjection {
         updateWrapper.set(UserAuthPO::getLockUntil, null);
         updateWrapper.set(UserAuthPO::getUpdateTime, event.getUnlockTime());
         userAuthRepository.update(updateWrapper);
+    }
+
+    @EventHandler
+    public void on(UserAuthUpdatedEvent event) {
+        UserAuthPO entity = new UserAuthPO();
+        entity.setId(event.getAuthId());
+        entity.setAuthSecret(event.getAuthSecret());
+        entity.setUpdateTime(event.getUpdateTime());
+        userAuthRepository.updateById(entity);
     }
 }

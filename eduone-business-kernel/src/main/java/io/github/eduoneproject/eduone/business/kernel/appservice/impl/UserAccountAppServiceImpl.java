@@ -1,7 +1,9 @@
 package io.github.eduoneproject.eduone.business.kernel.appservice.impl;
 
+import io.github.eduoneproject.eduone.business.common.consts.BusinessExceptionCode;
 import io.github.eduoneproject.eduone.business.kernel.appservice.UserAccountAppService;
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.ApplyUserAccountDto;
+import io.github.eduoneproject.eduone.business.kernel.appservice.dto.ChangePasswordDto;
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.AccountInfoDto;
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.PersonInfoDto;
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.UserAuthInfoDto;
@@ -14,13 +16,17 @@ import io.github.eduoneproject.eduone.business.kernel.domain.user.command.Create
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.CreateUserCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.DeleteUserCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.RemoveUserAuthCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.UpdateUserAuthCommand;
 import io.github.eduoneproject.eduone.common.consts.CommonExceptionCode;
 import io.github.eduoneproject.eduone.common.exception.BasicRuntimeException;
 import io.github.eduoneproject.eduone.common.util.IdUtils;
+import io.github.eduoneproject.eduone.query.contract.UserAccountQueryApi;
+import io.github.eduoneproject.eduone.query.contract.view.UserAuthView;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.axonframework.commandhandling.gateway.CommandGateway;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +47,8 @@ import java.util.Set;
 @Service
 public class UserAccountAppServiceImpl implements UserAccountAppService {
     private final CommandGateway commandGateway;
+    private final UserAccountQueryApi userAccountQueryApi;
+    private final PasswordEncoder passwordEncoder;
 
     /**
      * 申请用户账号
@@ -93,6 +101,52 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
     }
 
     /**
+     * 修改密码
+     * <p>更新该用户所有认证方式的密码</p>
+     *
+     * @param dto 修改密码参数
+     */
+    @Override
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public void changePassword(ChangePasswordDto dto) {
+        validateChangePassword(dto);
+
+        String userId = dto.getUserId();
+        List<UserAuthView> userAuthViewList = userAccountQueryApi.listUserAuthInfoByUserId(userId);
+        if (userAuthViewList == null || userAuthViewList.isEmpty()) {
+            throw new BasicRuntimeException(
+                    BusinessExceptionCode.USER_AUTH_NOT_FOUND.getCode(),
+                    BusinessExceptionCode.USER_AUTH_NOT_FOUND.getDescription()
+            );
+        }
+
+        // 校验原密码
+        boolean oldPasswordMatched = userAuthViewList.stream()
+                .filter(userAuthView -> StringUtils.isNotBlank(userAuthView.getAuthSecret()))
+                .anyMatch(userAuthView -> passwordEncoder.matches(dto.getOldPassword(), userAuthView.getAuthSecret()));
+        if (!oldPasswordMatched) {
+            throw new BasicRuntimeException(
+                    BusinessExceptionCode.OLD_PASSWORD_INVALID.getCode(),
+                    BusinessExceptionCode.OLD_PASSWORD_INVALID.getDescription()
+            );
+        }
+
+        // 更新所有认证方式的密码
+        String encodedPassword = passwordEncoder.encode(dto.getNewPassword());
+        OffsetDateTime updateTime = OffsetDateTime.now();
+        for (UserAuthView userAuthView : userAuthViewList) {
+            UpdateUserAuthCommand command = new UpdateUserAuthCommand();
+            command.setAuthId(userAuthView.getId());
+            command.setUserId(userAuthView.getUserId());
+            command.setAuthSecret(encodedPassword);
+            command.setUpdateTime(updateTime);
+            commandGateway.sendAndWait(command);
+        }
+
+        log.info("用户密码修改成功，userId={}, authCount={}", userId, userAuthViewList.size());
+    }
+
+    /**
      * 校验申请参数
      *
      * @param command 申请用户账号命令
@@ -123,6 +177,26 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
                         "认证标识不能重复：" + authInfo.getAuthKey()
                 );
             }
+        }
+    }
+
+    /**
+     * 校验修改密码参数
+     *
+     * @param dto 修改密码参数
+     */
+    private void validateChangePassword(ChangePasswordDto dto) {
+        if (dto == null) {
+            throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "修改密码参数不能为空");
+        }
+        if (StringUtils.isBlank(dto.getUserId())) {
+            throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "用户ID不能为空");
+        }
+        if (StringUtils.isBlank(dto.getOldPassword())) {
+            throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "原密码不能为空");
+        }
+        if (StringUtils.isBlank(dto.getNewPassword())) {
+            throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "新密码不能为空");
         }
     }
 

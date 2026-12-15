@@ -1,0 +1,9 @@
+extend type Mutation {
+    """
+    修改当前账户密码
+
+    @param request 修改密码请求参数
+    @return 是否修改成功
+    """
+    changePassword(request: ChangePasswordRequest): BooleanBusinessResponse @commonBusinessResponse(for: "Boolean")
+}

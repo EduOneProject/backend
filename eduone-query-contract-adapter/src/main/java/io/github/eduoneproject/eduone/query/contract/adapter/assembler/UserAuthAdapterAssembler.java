@@ -14,6 +14,7 @@ public class UserAuthAdapterAssembler {
             return null;
         }
         UserAuthView view = new UserAuthView();
+        view.setId(model.getId());
         view.setUserId(model.getUserId());
         view.setAuthType(model.getAuthType());
         view.setAuthKey(model.getAuthKey());

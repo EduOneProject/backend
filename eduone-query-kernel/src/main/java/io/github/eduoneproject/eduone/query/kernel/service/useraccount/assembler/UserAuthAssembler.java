@@ -14,6 +14,7 @@ public class UserAuthAssembler {
             return null;
         }
         UserAuthModel model = new UserAuthModel();
+        model.setId(dto.getId());
         model.setUserId(dto.getUserId());
         model.setAuthType(dto.getAuthType());
         model.setAuthKey(dto.getAuthKey());

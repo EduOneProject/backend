@@ -6,6 +6,7 @@ import io.github.eduoneproject.eduone.business.kernel.domain.user.command.Enable
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.LockUserAuthCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.RemoveUserAuthCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.UnlockUserAuthCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.UpdateUserAuthCommand;
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthStatus;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthCreatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthDisabledEvent;
@@ -13,6 +14,7 @@ import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthEnabledEvent
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthLockedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthRemovedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUnlockedEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUpdatedEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.commandhandling.CommandHandler;
 import org.axonframework.eventsourcing.EventSourcingHandler;
@@ -164,6 +166,16 @@ public class UserAuthAgg {
         AggregateLifecycle.apply(event);
     }
 
+    @CommandHandler
+    public void handle(UpdateUserAuthCommand command) {
+        UserAuthUpdatedEvent event = new UserAuthUpdatedEvent();
+        event.setAuthId(command.getAuthId());
+        event.setUserId(command.getUserId());
+        event.setAuthSecret(command.getAuthSecret());
+        event.setUpdateTime(command.getUpdateTime());
+        AggregateLifecycle.apply(event);
+    }
+
     @EventSourcingHandler
     public void on(UserAuthCreatedEvent event) {
         this.authId = event.getAuthId();
@@ -216,5 +228,12 @@ public class UserAuthAgg {
         this.failCount = 0;
         this.lockUntil = null;
         this.updateTime = event.getUnlockTime();
+    }
+
+    @EventSourcingHandler
+    public void on(UserAuthUpdatedEvent event) {
+        this.authId = event.getAuthId();
+        this.authSecret = event.getAuthSecret();
+        this.updateTime = event.getUpdateTime();
     }
 }

@@ -1,7 +1,7 @@
 description = "查询端通用模块"
 
 dependencies {
-    implementation(project(":eduone-common"))
+    api(project(":eduone-common"))
     implementation(platform(libs.mybatisPlusBom))
     implementation(libs.mybatisPlusExtension)
     implementation(libs.commonsCollections4)

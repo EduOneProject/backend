@@ -30,7 +30,9 @@ public enum BusinessExceptionCode {
     USER_AUTH_LOCKED(500_003_006, "用户认证方式已冻结"),
     USER_NOT_FOUND(500_003_007, "用户不存在"),
     USER_INACTIVE(500_003_008, "用户已禁用"),
-    USER_LOCKED(500_003_009, "用户已锁定");
+    USER_LOCKED(500_003_009, "用户已锁定"),
+    USER_AUTH_NOT_FOUND(500_003_010, "用户认证信息不存在"),
+    OLD_PASSWORD_INVALID(500_003_011, "原密码错误");
 
     /**
      * 错误码
