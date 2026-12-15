@@ -117,8 +117,7 @@ CREATE TABLE `dd_region_tree`
     KEY `idx_code` (`code`) USING BTREE,
     KEY `idx_parent_code` (`parent_code`) USING BTREE,
     KEY `idx_parent_id` (`parent_id`)
-) ENGINE = InnoDB
-  ROW_FORMAT = DYNAMIC COMMENT ='地区树';
+) ENGINE = InnoDB COMMENT ='地区树';
 
 CREATE TABLE `dd_business_data_dictionary`
 (
@@ -136,8 +135,7 @@ CREATE TABLE `dd_business_data_dictionary`
     PRIMARY KEY (`id`) USING BTREE,
     KEY `idx_type` (`type`, `sort`) USING BTREE,
     KEY `idx_code` (`type`, `code`) USING BTREE
-) ENGINE = InnoDB
-  ROW_FORMAT = DYNAMIC COMMENT ='字典-业务数据字典';
+) ENGINE = InnoDB COMMENT ='字典-业务数据字典';
 
 CREATE TABLE `dd_business_data_dictionary_type`
 (
@@ -149,8 +147,17 @@ CREATE TABLE `dd_business_data_dictionary_type`
     `create_user_id` varchar(32)  DEFAULT NULL COMMENT '创建人',
     `create_time`    datetime(3)  DEFAULT NULL COMMENT '创建时间',
     PRIMARY KEY (`type`) USING BTREE
-) ENGINE = InnoDB
-  ROW_FORMAT = DYNAMIC COMMENT ='字典类型';
+) ENGINE = InnoDB COMMENT ='字典类型';
+
+CREATE TABLE `dd_dictionary_across_type_mapper`
+(
+    `id`         varchar(32)  NOT NULL COMMENT '字典ID',
+    `master_id`  varchar(32)  NOT NULL COMMENT '主字典ID',
+    `slave_type` varchar(128) NOT NULL COMMENT '从字典类型',
+    `slave_id`   varchar(32)  NOT NULL COMMENT '从字典ID',
+    PRIMARY KEY (`id`) USING BTREE,
+    KEY `idx_type` (`master_id`, `slave_type`) USING BTREE
+) ENGINE = InnoDB COMMENT ='跨类别字典关系表';
 
 CREATE TABLE `bds_person`
 (
@@ -278,3 +285,21 @@ CREATE TABLE `bds_auth_refresh_tokens`
     KEY `idx_user_id` (`user_id`) USING BTREE,
     KEY `idx_token_hash` (`token_hash`) USING BTREE
 ) ENGINE = InnoDB COMMENT ='刷新令牌记录表';
+
+CREATE TABLE `bds_user_session`
+(
+    `sid`              varchar(36) NOT NULL COMMENT '会话ID',
+    `user_id`          varchar(32) NOT NULL COMMENT '用户ID',
+    `device_id`        varchar(128) DEFAULT NULL COMMENT '设备指纹',
+    `device_info`      varchar(255) DEFAULT NULL COMMENT '设备信息',
+    `login_ip`         varchar(64)  DEFAULT NULL COMMENT '登录IP',
+    `last_active_ip`   varchar(64)  DEFAULT NULL COMMENT '最后活跃IP',
+    `status`           varchar(100) DEFAULT '1' COMMENT '会话状态',
+    `last_active_time` datetime(3)  DEFAULT NULL COMMENT '最后活跃时间',
+    `logout_time`      datetime(3)  DEFAULT NULL COMMENT '登出时间',
+    `logout_reason`    varchar(32)  DEFAULT NULL COMMENT '登出原因',
+    `created_time`     datetime(3)  DEFAULT CURRENT_TIMESTAMP(3) COMMENT '创建时间',
+    `updated_time`     datetime(3)  DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3) COMMENT '更新时间',
+    PRIMARY KEY (`sid`) USING BTREE,
+    KEY `idx_user_status` (`user_id`, `status`) USING BTREE
+) ENGINE = InnoDB COMMENT ='用户会话表';
