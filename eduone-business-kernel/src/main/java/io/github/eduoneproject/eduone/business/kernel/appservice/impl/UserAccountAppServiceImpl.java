@@ -10,17 +10,17 @@ import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.User
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.UserInfoDto;
 import io.github.eduoneproject.eduone.business.kernel.domain.account.command.CreateAccountCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.account.command.DeleteAccountCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.account.command.DisableAccountCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.account.command.EnableAccountCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.person.command.CreatePersonCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.person.command.DeletePersonCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.user.command.CreateUserAuthCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.user.command.CreateUserCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.user.command.DeleteUserCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.user.command.RemoveUserAuthCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.user.command.UpdateUserAuthCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.*;
 import io.github.eduoneproject.eduone.common.consts.CommonExceptionCode;
 import io.github.eduoneproject.eduone.common.exception.BasicRuntimeException;
 import io.github.eduoneproject.eduone.common.util.IdUtils;
+import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
 import io.github.eduoneproject.eduone.query.contract.UserAccountQueryApi;
+import io.github.eduoneproject.eduone.query.contract.view.AccountView;
 import io.github.eduoneproject.eduone.query.contract.view.UserAuthView;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,14 +28,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.axonframework.commandhandling.gateway.CommandGateway;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * 用户账号业务类实现
@@ -56,7 +51,6 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
      * @param dto 申请用户账号命令
      */
     @Override
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void applyUserAccount(ApplyUserAccountDto dto) {
         validate(dto);
 
@@ -107,7 +101,6 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
      * @param dto 修改密码参数
      */
     @Override
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public void changePassword(ChangePasswordDto dto) {
         validateChangePassword(dto);
 
@@ -144,6 +137,113 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
         }
 
         log.info("用户密码修改成功，userId={}, authCount={}", userId, userAuthViewList.size());
+    }
+
+    /**
+     * 启用账户
+     *
+     * @param accountId 账户ID
+     */
+    @Override
+    public void enableAccount(String accountId) {
+        validateAccountId(accountId);
+
+        EnableAccountCommand command = new EnableAccountCommand();
+        command.setId(accountId);
+        command.setEnableTime(OffsetDateTime.now());
+        commandGateway.sendAndWait(command);
+
+        log.info("账户启用成功，accountId={}", accountId);
+    }
+
+    /**
+     * 停用账户
+     * <p>停用后该账户无法登录</p>
+     *
+     * @param accountId 账户ID
+     */
+    @Override
+    public void disableAccount(String accountId) {
+        validateAccountId(accountId);
+
+        DisableAccountCommand command = new DisableAccountCommand();
+        command.setId(accountId);
+        command.setDisableTime(OffsetDateTime.now());
+        commandGateway.sendAndWait(command);
+
+        log.info("账户停用成功，accountId={}", accountId);
+    }
+
+    /**
+     * 启用用户
+     * <p>不同步启用该用户的账户，账户需人工单独启用</p>
+     *
+     * @param userId 用户ID
+     */
+    @Override
+    public void enableUser(String userId) {
+        validateUserId(userId);
+
+        EnableUserCommand command = new EnableUserCommand();
+        command.setId(userId);
+        command.setEnableTime(OffsetDateTime.now());
+        commandGateway.sendAndWait(command);
+
+        log.info("用户启用成功，userId={}", userId);
+    }
+
+    /**
+     * 停用用户
+     * <p>同步停用该用户的所有账户</p>
+     *
+     * @param userId 用户ID
+     */
+    @Override
+    public void disableUser(String userId) {
+        validateUserId(userId);
+
+        DisableUserCommand command = new DisableUserCommand();
+        command.setId(userId);
+        command.setDisableTime(OffsetDateTime.now());
+        commandGateway.sendAndWait(command);
+
+        AccountView accountView = userAccountQueryApi.getAccountInfoByUserId(userId);
+        if (accountView == null) {
+            log.info("用户停用成功，该用户无账户，userId={}", userId);
+            return;
+        }
+
+        OffsetDateTime disableTime = OffsetDateTime.now();
+        if (!Objects.equals(accountView.getStatus(), AccountStatus.INACTIVE.getCode())) {
+            DisableAccountCommand disableAccountCommand = new DisableAccountCommand();
+            disableAccountCommand.setId(accountView.getId());
+            disableAccountCommand.setDisableTime(disableTime);
+            commandGateway.sendAndWait(disableAccountCommand);
+        }
+
+        log.info("用户停用成功，已同步停用账户，userId={}, accountId={}", userId, accountView.getId());
+    }
+
+    /**
+     * 校验账户ID
+     *
+     * @param accountId 账户ID
+     */
+    private void validateAccountId(String accountId) {
+        if (StringUtils.isBlank(accountId)) {
+            throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "账户ID不能为空");
+        }
+    }
+
+    /**
+     * 校验用户ID
+     *
+     * @param userId 用户ID
+     */
+    private void validateUserId(String userId) {
+        if (StringUtils.isBlank(userId)) {
+            throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "用户ID不能为空");
+        }
     }
 
     /**

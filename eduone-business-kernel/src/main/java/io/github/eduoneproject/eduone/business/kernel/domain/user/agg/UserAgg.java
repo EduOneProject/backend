@@ -2,9 +2,14 @@ package io.github.eduoneproject.eduone.business.kernel.domain.user.agg;
 
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.CreateUserCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.DeleteUserCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.DisableUserCommand;
+import io.github.eduoneproject.eduone.business.kernel.domain.user.command.EnableUserCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.UpdateUserCommand;
+import io.github.eduoneproject.eduone.domain.api.user.consts.UserStatus;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserCreatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserDeletedEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserDisabledEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserEnabledEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserUpdatedEvent;
 import lombok.extern.slf4j.Slf4j;
 import org.axonframework.commandhandling.CommandHandler;
@@ -118,6 +123,22 @@ public class UserAgg {
         AggregateLifecycle.apply(event);
     }
 
+    @CommandHandler
+    public void handle(EnableUserCommand command) {
+        UserEnabledEvent event = new UserEnabledEvent();
+        event.setId(command.getId());
+        event.setEnableTime(command.getEnableTime());
+        AggregateLifecycle.apply(event);
+    }
+
+    @CommandHandler
+    public void handle(DisableUserCommand command) {
+        UserDisabledEvent event = new UserDisabledEvent();
+        event.setId(command.getId());
+        event.setDisableTime(command.getDisableTime());
+        AggregateLifecycle.apply(event);
+    }
+
     @EventSourcingHandler
     public void on(UserCreatedEvent event) {
         this.id = event.getId();
@@ -146,5 +167,19 @@ public class UserAgg {
     public void on(UserDeletedEvent event) {
         this.id = event.getId();
         this.deleted = true;
+    }
+
+    @EventSourcingHandler
+    public void on(UserEnabledEvent event) {
+        this.id = event.getId();
+        this.status = UserStatus.Projection.of(event).getCode();
+        this.updateTime = event.getEnableTime();
+    }
+
+    @EventSourcingHandler
+    public void on(UserDisabledEvent event) {
+        this.id = event.getId();
+        this.status = UserStatus.Projection.of(event).getCode();
+        this.updateTime = event.getDisableTime();
     }
 }

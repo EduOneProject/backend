@@ -1,5 +1,8 @@
 package io.github.eduoneproject.eduone.domain.api.user.consts;
 
+import io.github.eduoneproject.eduone.domain.api.user.event.UserCreatedEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserDisabledEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserEnabledEvent;
 import lombok.Getter;
 
 /**
@@ -33,5 +36,22 @@ public enum UserStatus {
     UserStatus(String code, String description) {
         this.code = code;
         this.description = description;
+    }
+
+    /**
+     * 投影支持类
+     */
+    public static class Projection {
+        public static UserStatus of(@SuppressWarnings("unused") UserCreatedEvent event) {
+            return ACTIVE;
+        }
+
+        public static UserStatus of(@SuppressWarnings("unused") UserEnabledEvent event) {
+            return ACTIVE;
+        }
+
+        public static UserStatus of(@SuppressWarnings("unused") UserDisabledEvent event) {
+            return INACTIVE;
+        }
     }
 }

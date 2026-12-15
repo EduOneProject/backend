@@ -23,4 +23,35 @@ public interface UserAccountAppService {
      * @param dto 修改密码参数
      */
     void changePassword(ChangePasswordDto dto);
+
+    /**
+     * 启用账户
+     *
+     * @param accountId 账户ID
+     */
+    void enableAccount(String accountId);
+
+    /**
+     * 停用账户
+     * <p>停用后该账户无法登录</p>
+     *
+     * @param accountId 账户ID
+     */
+    void disableAccount(String accountId);
+
+    /**
+     * 启用用户
+     * <p>不同步启用该用户的账户，账户需人工单独启用</p>
+     *
+     * @param userId 用户ID
+     */
+    void enableUser(String userId);
+
+    /**
+     * 停用用户
+     * <p>同步停用该用户的所有账户</p>
+     *
+     * @param userId 用户ID
+     */
+    void disableUser(String userId);
 }

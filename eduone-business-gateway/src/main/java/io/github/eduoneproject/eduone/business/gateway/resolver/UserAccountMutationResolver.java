@@ -48,4 +48,66 @@ public class UserAccountMutationResolver {
         userAccountAppService.changePassword(dto);
         return CommonBusinessResponse.success(true);
     }
+
+    /**
+     * 启用账户
+     *
+     * @param accountId 账户ID
+     * @return 是否启用成功
+     */
+    @MutationMapping
+    public CommonBusinessResponse<Boolean> enableAccount(@Argument String accountId) {
+        if (StringUtils.isBlank(accountId)) {
+            return CommonBusinessResponse.failure(CommonExceptionCode.PARAM_REQUIRED, "账户ID不能为空");
+        }
+        userAccountAppService.enableAccount(accountId);
+        return CommonBusinessResponse.success(true);
+    }
+
+    /**
+     * 停用账户
+     *
+     * @param accountId 账户ID
+     * @return 是否停用成功
+     */
+    @MutationMapping
+    public CommonBusinessResponse<Boolean> disableAccount(@Argument String accountId) {
+        if (StringUtils.isBlank(accountId)) {
+            return CommonBusinessResponse.failure(CommonExceptionCode.PARAM_REQUIRED, "账户ID不能为空");
+        }
+        userAccountAppService.disableAccount(accountId);
+        return CommonBusinessResponse.success(true);
+    }
+
+    /**
+     * 启用用户
+     * <p>不同步启用该用户的账户，账户需人工单独启用</p>
+     *
+     * @param userId 用户ID
+     * @return 是否启用成功
+     */
+    @MutationMapping
+    public CommonBusinessResponse<Boolean> enableUser(@Argument String userId) {
+        if (StringUtils.isBlank(userId)) {
+            return CommonBusinessResponse.failure(CommonExceptionCode.PARAM_REQUIRED, "用户ID不能为空");
+        }
+        userAccountAppService.enableUser(userId);
+        return CommonBusinessResponse.success(true);
+    }
+
+    /**
+     * 停用用户
+     * <p>同步停用该用户的所有账户</p>
+     *
+     * @param userId 用户ID
+     * @return 是否停用成功
+     */
+    @MutationMapping
+    public CommonBusinessResponse<Boolean> disableUser(@Argument String userId) {
+        if (StringUtils.isBlank(userId)) {
+            return CommonBusinessResponse.failure(CommonExceptionCode.PARAM_REQUIRED, "用户ID不能为空");
+        }
+        userAccountAppService.disableUser(userId);
+        return CommonBusinessResponse.success(true);
+    }
 }

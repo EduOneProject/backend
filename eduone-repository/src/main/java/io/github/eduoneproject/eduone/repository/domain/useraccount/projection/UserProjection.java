@@ -2,6 +2,7 @@ package io.github.eduoneproject.eduone.repository.domain.useraccount.projection;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthStatus;
+import io.github.eduoneproject.eduone.domain.api.user.consts.UserStatus;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthCreatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthDisabledEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthEnabledEvent;
@@ -11,6 +12,8 @@ import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUnlockedEven
 import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthUpdatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserCreatedEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserDeletedEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserDisabledEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserEnabledEvent;
 import io.github.eduoneproject.eduone.domain.api.user.event.UserUpdatedEvent;
 import io.github.eduoneproject.eduone.repository.domain.useraccount.pojo.UserAuthPO;
 import io.github.eduoneproject.eduone.repository.domain.useraccount.pojo.UserPO;
@@ -64,6 +67,24 @@ public class UserProjection {
         UserPO entity = new UserPO();
         entity.setId(event.getId());
         entity.setDeleted(true);
+        userRepository.updateById(entity);
+    }
+
+    @EventHandler
+    public void on(UserEnabledEvent event) {
+        UserPO entity = new UserPO();
+        entity.setId(event.getId());
+        entity.setStatus(UserStatus.Projection.of(event).getCode());
+        entity.setUpdateTime(event.getEnableTime());
+        userRepository.updateById(entity);
+    }
+
+    @EventHandler
+    public void on(UserDisabledEvent event) {
+        UserPO entity = new UserPO();
+        entity.setId(event.getId());
+        entity.setStatus(UserStatus.Projection.of(event).getCode());
+        entity.setUpdateTime(event.getDisableTime());
         userRepository.updateById(entity);
     }
 
