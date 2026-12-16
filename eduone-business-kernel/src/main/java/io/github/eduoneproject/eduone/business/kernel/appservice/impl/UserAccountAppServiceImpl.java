@@ -400,7 +400,7 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
         command.setIdCardType(personInfo.getIdCardType());
         command.setIdCard(personInfo.getIdCard());
         command.setGender(personInfo.getGender());
-        command.setMobile(personInfo.getMobile());
+        command.setPhoneNumber(personInfo.getPhoneNumber());
         command.setEmail(personInfo.getEmail());
         command.setRemark(personInfo.getRemark());
         command.setCreateTime(createTime);

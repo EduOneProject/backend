@@ -56,7 +56,7 @@ public class PersonCreatedEvent implements Serializable {
     /**
      * 手机号
      */
-    private String mobile;
+    private String phoneNumber;
 
     /**
      * 邮箱

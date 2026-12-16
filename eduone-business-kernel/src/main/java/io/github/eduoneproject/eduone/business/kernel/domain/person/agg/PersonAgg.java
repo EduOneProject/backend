@@ -66,7 +66,7 @@ public class PersonAgg {
     /**
      * 手机号
      */
-    private String mobile;
+    private String phoneNumber;
 
     /**
      * 邮箱
@@ -106,7 +106,7 @@ public class PersonAgg {
         event.setIdCardType(command.getIdCardType());
         event.setIdCard(command.getIdCard());
         event.setGender(command.getGender());
-        event.setMobile(command.getMobile());
+        event.setPhoneNumber(command.getPhoneNumber());
         event.setEmail(command.getEmail());
         event.setRemark(command.getRemark());
         event.setCreateTime(command.getCreateTime());
@@ -123,7 +123,7 @@ public class PersonAgg {
         event.setIdCardType(command.getIdCardType());
         event.setIdCard(command.getIdCard());
         event.setGender(command.getGender());
-        event.setMobile(command.getMobile());
+        event.setPhoneNumber(command.getPhoneNumber());
         event.setEmail(command.getEmail());
         event.setRemark(command.getRemark());
         event.setUpdateTime(command.getUpdateTime());
@@ -147,7 +147,7 @@ public class PersonAgg {
         this.idCardType = event.getIdCardType();
         this.idCard = event.getIdCard();
         this.gender = event.getGender();
-        this.mobile = event.getMobile();
+        this.phoneNumber = event.getPhoneNumber();
         this.email = event.getEmail();
         this.remark = event.getRemark();
         this.createTime = event.getCreateTime();
@@ -164,7 +164,7 @@ public class PersonAgg {
         this.idCardType = event.getIdCardType();
         this.idCard = event.getIdCard();
         this.gender = event.getGender();
-        this.mobile = event.getMobile();
+        this.phoneNumber = event.getPhoneNumber();
         this.email = event.getEmail();
         this.remark = event.getRemark();
         this.updateTime = event.getUpdateTime();

@@ -168,7 +168,7 @@ CREATE TABLE `bds_person`
     `id_card_type`   varchar(100) DEFAULT NULL COMMENT '证件类型',
     `id_card`        varchar(255) DEFAULT NULL COMMENT '证件号',
     `gender`         varchar(100) DEFAULT NULL COMMENT '性别',
-    `mobile`         varchar(20)  DEFAULT NULL COMMENT '手机号',
+    `phone_number`   varchar(20)  DEFAULT NULL COMMENT '手机号',
     `email`          varchar(128) DEFAULT NULL COMMENT '邮箱',
     `remark`         varchar(255) DEFAULT NULL COMMENT '备注',
     `create_user_id` varchar(32)  DEFAULT NULL COMMENT '创建人',

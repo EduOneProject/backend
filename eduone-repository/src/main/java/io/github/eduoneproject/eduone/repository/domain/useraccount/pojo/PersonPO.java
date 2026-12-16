@@ -70,8 +70,8 @@ public class PersonPO implements Serializable {
     /**
      * 手机号
      */
-    @TableField("mobile")
-    private String mobile;
+    @TableField("phone_number")
+    private String phoneNumber;
 
     /**
      * 邮箱

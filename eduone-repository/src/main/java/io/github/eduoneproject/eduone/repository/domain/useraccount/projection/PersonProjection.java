@@ -29,7 +29,7 @@ public class PersonProjection {
         entity.setIdCardType(event.getIdCardType());
         entity.setIdCard(event.getIdCard());
         entity.setGender(event.getGender());
-        entity.setMobile(event.getMobile());
+        entity.setPhoneNumber(event.getPhoneNumber());
         entity.setEmail(event.getEmail());
         entity.setRemark(event.getRemark());
         entity.setCreateTime(event.getCreateTime());
@@ -48,7 +48,7 @@ public class PersonProjection {
         entity.setIdCardType(event.getIdCardType());
         entity.setIdCard(event.getIdCard());
         entity.setGender(event.getGender());
-        entity.setMobile(event.getMobile());
+        entity.setPhoneNumber(event.getPhoneNumber());
         entity.setEmail(event.getEmail());
         entity.setRemark(event.getRemark());
         entity.setUpdateTime(event.getUpdateTime());
