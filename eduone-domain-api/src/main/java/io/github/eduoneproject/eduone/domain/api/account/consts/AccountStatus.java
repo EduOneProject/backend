@@ -9,8 +9,17 @@ import lombok.Getter;
  * @author summerain0
  */
 public enum AccountStatus {
+    /**
+     * 正常
+     */
     ACTIVE("ACTIVE", "正常"),
+    /**
+     * 禁用
+     */
     INACTIVE("INACTIVE", "禁用"),
+    /**
+     * 锁定
+     */
     LOCKED("LOCKED", "锁定");
 
     /**

@@ -1,6 +1,8 @@
 package io.github.eduoneproject.eduone.domain.api.user.consts;
 
-import io.github.eduoneproject.eduone.domain.api.user.event.*;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthCreatedEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthDisabledEvent;
+import io.github.eduoneproject.eduone.domain.api.user.event.UserAuthEnabledEvent;
 import lombok.Getter;
 
 /**
@@ -9,7 +11,13 @@ import lombok.Getter;
  * @author summerain0
  */
 public enum UserAuthStatus {
+    /**
+     * 正常
+     */
     ACTIVE("ACTIVE", "正常"),
+    /**
+     * 禁用
+     */
     INACTIVE("INACTIVE", "禁用");
 
     /**

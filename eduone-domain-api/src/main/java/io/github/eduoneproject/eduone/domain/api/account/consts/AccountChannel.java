@@ -8,9 +8,21 @@ import lombok.Getter;
  * @author summerain0
  */
 public enum AccountChannel {
+    /**
+     * Web端
+     */
     WEB("WEB", "Web端"),
+    /**
+     * H5端
+     */
     H5("H5", "H5端"),
+    /**
+     * 批量导入
+     */
     IMPORT("IMPORT", "批量导入"),
+    /**
+     * 第三方
+     */
     THIRD_PARTY("THIRD_PARTY", "第三方");
 
     /**

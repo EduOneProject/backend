@@ -8,8 +8,17 @@ import lombok.Getter;
  * @author summerain0
  */
 public enum Gender {
+    /**
+     * 男
+     */
     MALE("MALE", "男"),
+    /**
+     * 女
+     */
     FEMALE("FEMALE", "女"),
+    /**
+     * 未知
+     */
     UNKNOWN("UNKNOWN", "未知");
 
     /**

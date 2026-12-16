@@ -11,7 +11,13 @@ import lombok.Getter;
  * @author summerain0
  */
 public enum AccountRoleStatus {
+    /**
+     * 正常
+     */
     ACTIVE("ACTIVE", "正常"),
+    /**
+     * 停用
+     */
     INACTIVE("INACTIVE", "停用");
 
     /**
