@@ -2,6 +2,7 @@ description = "查询端网关模块"
 
 dependencies {
     implementation(project(":eduone-common"))
+    implementation(project(":eduone-domain-api"))
     implementation(project(":eduone-query-common"))
     implementation(project(":eduone-query-kernel"))
 

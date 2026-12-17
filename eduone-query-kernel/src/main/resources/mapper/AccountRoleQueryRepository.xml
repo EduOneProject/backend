@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.eduoneproject.eduone.query.kernel.repository.useraccount.AccountRoleQueryRepository">
+    <!-- 查询账号角色列表 -->
+    <select id="listAccountRole"
+            parameterType="io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.AccountRoleRParam"
+            resultType="io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.AccountRoleDto">
+        SELECT accountRole.`id`          AS 'id',
+               accountRole.`account_id`  AS 'accountId',
+               accountRole.`role_id`     AS 'roleId',
+               accountRole.`grant_by`    AS 'grantBy',
+               accountRole.`grant_time`  AS 'grantTime',
+               accountRole.`expire_time` AS 'expireTime',
+               accountRole.`status`      AS 'status',
+               accountRole.`create_time` AS 'createTime',
+               accountRole.`update_time` AS 'updateTime'
+        FROM bds_account_role accountRole
+        <where>
+            <!-- 账号ID列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(accountIdList)">
+                AND accountRole.`account_id` IN
+                <foreach item="item" collection="accountIdList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <!-- 角色ID列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(roleIdList)">
+                AND accountRole.`role_id` IN
+                <foreach item="item" collection="roleIdList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <!-- 角色类别列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(roleCategoryList)">
+                AND EXISTS (
+                    SELECT 1
+                    FROM bds_role role
+                    WHERE role.`id` = accountRole.`role_id`
+                      AND role.`is_deleted` = 0
+                      AND role.`role_type` IN
+                    <foreach item="item" collection="roleCategoryList" open="(" separator="," close=")">
+                        #{item}
+                    </foreach>
+                )
+            </if>
+            <!-- 状态 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(status)">
+                AND accountRole.`status` = #{status}
+            </if>
+        </where>
+    </select>
+</mapper>

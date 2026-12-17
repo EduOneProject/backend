@@ -1,8 +1,12 @@
 package io.github.eduoneproject.eduone.query.kernel.service.useraccount;
 
+import io.github.eduoneproject.eduone.common.domain.DataPage;
+import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.UserAccountSortParam;
 import io.github.eduoneproject.eduone.query.kernel.service.user.model.UserModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.AccountModel;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAccountModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAuthModel;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.param.UserAccountKParam;
 
 import java.util.List;
 
@@ -12,6 +16,16 @@ import java.util.List;
  * @author summerain0
  */
 public interface UserAccountQueryService {
+    /**
+     * 分页查询用户账号
+     *
+     * @param page     分页参数
+     * @param param    查询条件
+     * @param sortList 排序条件
+     * @return 用户账号分页列表
+     */
+    DataPage<UserAccountModel> pageUserAccount(DataPage<?> page, UserAccountKParam param, List<UserAccountSortParam> sortList);
+
     /**
      * 根据认证标识获取用户认证信息
      *

@@ -9,6 +9,56 @@ scalar Int
 scalar Long
 scalar String
 
+"""账号信息"""
+type AccountResponse @type(value: "io.github.eduoneproject.eduone.query.gateway.response.useraccount.nested.AccountResponse") {
+    """账号ID"""
+    id: String
+    """
+    注册渠道
+
+    @see AccountChannel
+    """
+    channel: String
+    """
+    状态
+
+    @see AccountStatus
+    """
+    status: String
+    """账号过期时间"""
+    expireTime: DateTime
+    """锁定时间"""
+    lockTime: DateTime
+    """锁定原因"""
+    lockReason: String
+    """创建时间"""
+    createTime: DateTime
+    """更新时间"""
+    updateTime: DateTime
+}
+
+"""账号角色信息"""
+type AccountRoleResponse @type(value: "io.github.eduoneproject.eduone.query.gateway.response.useraccount.nested.AccountRoleResponse") {
+    """角色ID"""
+    roleId: String
+    """授权人"""
+    grantBy: String
+    """授权时间"""
+    grantTime: DateTime
+    """授权过期时间"""
+    expireTime: DateTime
+    """
+    状态
+
+    @see AccountRoleStatus
+    """
+    status: String
+    """创建时间"""
+    createTime: DateTime
+    """更新时间"""
+    updateTime: DateTime
+}
+
 """业务字典信息响应体"""
 type BusinessDictionaryResponse @type(value: "io.github.eduoneproject.eduone.query.gateway.response.dictionary.BusinessDictionaryResponse") {
     """字典ID"""
@@ -59,6 +109,38 @@ type ImageCaptchaResponse @type(value: "io.github.eduoneproject.eduone.business.
     imageBase64: String
     """业务Token"""
     token: String
+}
+
+"""人员信息"""
+type PersonResponse @type(value: "io.github.eduoneproject.eduone.query.gateway.response.useraccount.nested.PersonResponse") {
+    """人员ID"""
+    id: String
+    """人员编号"""
+    personNo: String
+    """真实姓名"""
+    realName: String
+    """昵称"""
+    nickName: String
+    """
+    证件类型
+
+    @see IdCardType
+    """
+    idCardType: String
+    """证件号"""
+    idCard: String
+    """性别"""
+    gender: String
+    """手机号"""
+    phoneNumber: String
+    """邮箱"""
+    email: String
+    """备注"""
+    remark: String
+    """创建时间"""
+    createTime: DateTime
+    """更新时间"""
+    updateTime: DateTime
 }
 
 """地区树查询响应"""
@@ -119,6 +201,48 @@ type RotateAccessTokenResponse @type(value: "io.github.eduoneproject.eduone.busi
     refreshToken: String
 }
 
+"""用户账号信息响应"""
+type UserAccountResponse @type(value: "io.github.eduoneproject.eduone.query.gateway.response.useraccount.UserAccountResponse") {
+    """账号信息"""
+    account: AccountResponse
+    """用户信息"""
+    user: UserResponse
+    """人员信息"""
+    person: PersonResponse
+    """用户认证信息列表"""
+    userAuthList: [UserAuthResponse]
+    """账号角色信息列表"""
+    accountRoleList: [AccountRoleResponse]
+}
+
+"""用户认证信息"""
+type UserAuthResponse @type(value: "io.github.eduoneproject.eduone.query.gateway.response.useraccount.nested.UserAuthResponse") {
+    """
+    认证类型
+
+    @see UserAuthType
+    """
+    authType: String
+    """认证标识"""
+    authKey: String
+    """最后认证时间"""
+    lastAuthTime: DateTime
+    """最后认证IP"""
+    lastAuthIp: String
+    """
+    状态
+
+    @see UserAuthStatus
+    """
+    status: String
+    """凭据过期时间"""
+    expireTime: DateTime
+    """创建时间"""
+    createTime: DateTime
+    """更新时间"""
+    updateTime: DateTime
+}
+
 """用户登录成功响应体"""
 type UserLoginSuccessResponse @type(value: "io.github.eduoneproject.eduone.business.gateway.response.UserLoginSuccessResponse") {
     """用户ID"""
@@ -127,6 +251,64 @@ type UserLoginSuccessResponse @type(value: "io.github.eduoneproject.eduone.busin
     accessToken: String
     """刷新令牌"""
     refreshToken: String
+}
+
+"""用户信息"""
+type UserResponse @type(value: "io.github.eduoneproject.eduone.query.gateway.response.useraccount.nested.UserResponse") {
+    """用户ID"""
+    id: String
+    """用户编号"""
+    userNo: String
+    """用户名"""
+    userName: String
+    """头像"""
+    avatar: String
+    """
+    状态
+
+    @see UserStatus
+    """
+    status: String
+    """最后登录时间"""
+    lastLoginTime: DateTime
+    """最后登录IP"""
+    lastLoginIp: String
+    """创建时间"""
+    createTime: DateTime
+    """更新时间"""
+    updateTime: DateTime
+}
+
+"""账号查询请求条件"""
+input AccountRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.request.useraccount.nested.AccountRequest") {
+    """账号ID列表"""
+    accountIdList: [String]
+    """
+    注册渠道列表
+
+    @see AccountChannel
+    """
+    channelList: [String]
+    """
+    状态
+
+    @see AccountStatus
+    """
+    status: String
+}
+
+"""角色查询请求条件"""
+input AccountRoleRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.request.useraccount.nested.AccountRoleRequest") {
+    """角色ID列表"""
+    roleIdList: [String]
+    """角色类别列表"""
+    roleCategoryList: [String]
+    """
+    状态
+
+    @see AccountRoleStatus
+    """
+    status: String
 }
 
 """获取验证码请求体"""
@@ -225,6 +407,28 @@ input PageRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.req
     pageSize: Long
 }
 
+"""人员查询请求条件"""
+input PersonRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.request.useraccount.nested.PersonRequest") {
+    """人员ID列表"""
+    personIdList: [String]
+    """人员编号列表"""
+    personNoList: [String]
+    """姓名"""
+    realName: String
+    """昵称"""
+    nickName: String
+    """
+    性别
+
+    @see Gender
+    """
+    gender: String
+    """手机号"""
+    phoneNumber: String
+    """邮箱"""
+    email: String
+}
+
 """地区树查询条件"""
 input RegionTreeQueryRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.request.RegionTreeQueryRequest") {
     """上级地区ID，-1表示顶级"""
@@ -281,6 +485,92 @@ input UpdateRoleRequest @type(value: "io.github.eduoneproject.eduone.business.ga
     description: String
 }
 
+"""用户账号信息请求条件"""
+input UserAccountRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.request.useraccount.UserAccountRequest") {
+    """账号查询请求条件"""
+    account: AccountRequest
+    """用户查询请求条件"""
+    user: UserRequest
+    """人员查询请求条件"""
+    person: PersonRequest
+    """用户认证查询请求条件"""
+    userAuth: UserAuthRequest
+    """账户角色查询请求条件"""
+    accountRole: AccountRoleRequest
+}
+
+"""用户账号信息排序条件"""
+input UserAccountSortRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.request.useraccount.UserAccountSortRequest") {
+    """排序字段"""
+    field: UserAccountSortField
+    """排序方向"""
+    direction: OrderDirection
+}
+
+"""用户认证查询请求条件"""
+input UserAuthRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.request.useraccount.nested.UserAuthRequest") {
+    """
+    认证类型
+
+    @see UserAuthType
+    """
+    authType: String
+    """认证标识"""
+    authKey: [String]
+    """
+    状态
+
+    @see UserAuthStatus
+    """
+    status: String
+}
+
+"""用户查询请求条件"""
+input UserRequest @type(value: "io.github.eduoneproject.eduone.query.gateway.request.useraccount.nested.UserRequest") {
+    """用户ID列表"""
+    userIdList: [String]
+    """用户编号列表"""
+    userNoList: [String]
+    """用户名"""
+    userName: String
+    """
+    状态
+
+    @see UserStatus
+    """
+    status: String
+}
+
+"""账号注册渠道"""
+enum AccountChannel @type(value: "io.github.eduoneproject.eduone.domain.api.account.consts.AccountChannel") {
+    """Web端"""
+    WEB
+    """H5端"""
+    H5
+    """批量导入"""
+    IMPORT
+    """第三方"""
+    THIRD_PARTY
+}
+
+"""账号角色状态"""
+enum AccountRoleStatus @type(value: "io.github.eduoneproject.eduone.domain.api.account.consts.AccountRoleStatus") {
+    """正常"""
+    ACTIVE
+    """停用"""
+    INACTIVE
+}
+
+"""账户状态"""
+enum AccountStatus @type(value: "io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus") {
+    """正常"""
+    ACTIVE
+    """禁用"""
+    INACTIVE
+    """锁定"""
+    LOCKED
+}
+
 """业务字典排序字段枚举"""
 enum BusinessDictionarySortField @type(value: "io.github.eduoneproject.eduone.query.kernel.repository.dictionary.enums.BusinessDictionarySortField") {
     """排序"""
@@ -293,6 +583,42 @@ enum BusinessDictionarySortField @type(value: "io.github.eduoneproject.eduone.qu
 enum BusinessDictionaryTypeSortField @type(value: "io.github.eduoneproject.eduone.query.kernel.repository.dictionary.enums.BusinessDictionaryTypeSortField") {
     """创建时间"""
     CREATE_TIME
+}
+
+"""性别枚举"""
+enum Gender @type(value: "io.github.eduoneproject.eduone.domain.api.person.consts.Gender") {
+    """男"""
+    MALE
+    """女"""
+    FEMALE
+    """未知"""
+    UNKNOWN
+}
+
+"""证件类型枚举"""
+enum IdCardType @type(value: "io.github.eduoneproject.eduone.domain.api.person.consts.IdCardType") {
+    """中华人民共和国居民身份证"""
+    RESIDENT_ID_CARD
+    """中国人民解放军军官证"""
+    MILITARY_OFFICER_CARD
+    """中国人民武装警察警官证"""
+    ARMED_POLICE_OFFICER_CARD
+    """香港特区护照/港澳居民来往内地通行证"""
+    HK_PASSPORT_OR_HOME_RETURN_PERMIT
+    """澳门特区护照/港澳居民来往内地通行证"""
+    MACAO_PASSPORT_OR_HOME_RETURN_PERMIT
+    """台湾居民来往大陆通行证"""
+    TAIWAN_RESIDENT_MAINLAND_PERMIT
+    """外国人护照"""
+    FOREIGNER_PASSPORT
+    """中华人民共和国普通护照"""
+    ORDINARY_PASSPORT
+    """港澳台居民居住证"""
+    HK_MACAO_TAIWAN_RESIDENCE_PERMIT
+    """外国人永久居留身份证"""
+    FOREIGNER_PERMANENT_RESIDENCE_ID
+    """其他身份证证件"""
+    OTHER_ID_CARD
 }
 
 """排序方向枚举"""
@@ -309,4 +635,40 @@ enum RoleSortField @type(value: "io.github.eduoneproject.eduone.query.kernel.rep
     SORT
     """创建时间"""
     CREATE_TIME
+}
+
+"""用户账号排序字段枚举"""
+enum UserAccountSortField @type(value: "io.github.eduoneproject.eduone.query.kernel.repository.useraccount.enums.UserAccountSortField") {
+    """用户创建时间"""
+    USER_CREATE_TIME
+}
+
+"""用户认证信息状态"""
+enum UserAuthStatus @type(value: "io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthStatus") {
+    """正常"""
+    ACTIVE
+    """禁用"""
+    INACTIVE
+}
+
+"""用户认证类型"""
+enum UserAuthType @type(value: "io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthType") {
+    """密码"""
+    PASSWORD
+    """短信验证码"""
+    SMS
+    """邮箱验证码"""
+    EMAIL
+    """第三方"""
+    THIRD_PARTY
+}
+
+"""用户状态"""
+enum UserStatus @type(value: "io.github.eduoneproject.eduone.domain.api.user.consts.UserStatus") {
+    """正常"""
+    ACTIVE
+    """禁用"""
+    INACTIVE
+    """锁定"""
+    LOCKED
 }

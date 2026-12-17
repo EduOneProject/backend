@@ -5,89 +5,221 @@
     <select id="pageUserList"
             parameterType="io.github.eduoneproject.eduone.query.kernel.repository.user.param.UserRParam"
             resultType="io.github.eduoneproject.eduone.query.kernel.repository.user.dto.UserDto">
-        SELECT userTable.`id`              AS 'id',
-               userTable.`user_no`         AS 'userNo',
-               userTable.`person_id`       AS 'personId',
-               userTable.`user_type`       AS 'userType',
-               userTable.`user_name`       AS 'userName',
-               userTable.`avatar`          AS 'avatar',
-               userTable.`status`          AS 'status',
-               userTable.`last_login_time` AS 'lastLoginTime',
-               userTable.`last_login_ip`   AS 'lastLoginIp',
-               userTable.`create_user_id`  AS 'createUserId',
-               userTable.`create_time`     AS 'createTime',
-               userTable.`update_user_id`  AS 'updateUserId',
-               userTable.`update_time`     AS 'updateTime'
-        FROM bds_user userTable
+        <include refid="selectUserColumns"/>
         <include refid="selectCondition"/>
         <include refid="orderCondition"/>
+    </select>
+
+    <!-- 分页查询用户账号列表 -->
+    <select id="pageUserAccountList"
+            parameterType="io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.UserAccountRParam"
+            resultType="io.github.eduoneproject.eduone.query.kernel.repository.user.dto.UserDto">
+        <include refid="selectUserColumns"/>
+        <include refid="userAccountCondition"/>
+        <include refid="userAccountOrderCondition"/>
     </select>
 
     <!-- 根据用户ID查询用户信息 -->
     <select id="getUserInfoById"
             resultType="io.github.eduoneproject.eduone.query.kernel.repository.user.dto.UserDto">
-        SELECT userTable.`id`              AS 'id',
-               userTable.`user_no`         AS 'userNo',
-               userTable.`person_id`       AS 'personId',
-               userTable.`user_type`       AS 'userType',
-               userTable.`user_name`       AS 'userName',
-               userTable.`avatar`          AS 'avatar',
-               userTable.`status`          AS 'status',
-               userTable.`last_login_time` AS 'lastLoginTime',
-               userTable.`last_login_ip`   AS 'lastLoginIp',
-               userTable.`create_user_id`  AS 'createUserId',
-               userTable.`create_time`     AS 'createTime',
-               userTable.`update_user_id`  AS 'updateUserId',
-               userTable.`update_time`     AS 'updateTime'
-        FROM bds_user userTable
+        <include refid="selectUserColumns"/>
         WHERE userTable.`id` = #{id}
           AND userTable.`is_deleted` = 0
     </select>
 
+    <!-- 用户查询字段 -->
+    <sql id="selectUserColumns">
+        SELECT
+            userTable.`id`              AS 'id',
+            userTable.`user_no`         AS 'userNo',
+            userTable.`person_id`       AS 'personId',
+            userTable.`user_type`       AS 'userType',
+            userTable.`user_name`       AS 'userName',
+            userTable.`avatar`          AS 'avatar',
+            userTable.`status`          AS 'status',
+            userTable.`last_login_time` AS 'lastLoginTime',
+            userTable.`last_login_ip`   AS 'lastLoginIp',
+            userTable.`create_user_id`  AS 'createUserId',
+            userTable.`create_time`     AS 'createTime',
+            userTable.`update_user_id`  AS 'updateUserId',
+            userTable.`update_time`     AS 'updateTime'
+        FROM bds_user userTable
+    </sql>
+
+    <!-- 基础查询条件 -->
+    <sql id="baseUserCondition">
+        userTable.`is_deleted` = 0
+        <!-- 用户ID列表 -->
+        <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.idList)">
+            AND userTable.`id` IN
+            <foreach item="item" collection="param.idList" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        <!-- 关联人员ID -->
+        <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.personId)">
+            AND userTable.`person_id` = #{param.personId}
+        </if>
+        <!-- 用户编号 -->
+        <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userNo)">
+            AND userTable.`user_no` LIKE CONCAT('%', #{param.userNo}, '%')
+        </if>
+        <!-- 用户名 -->
+        <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userName)">
+            AND userTable.`user_name` LIKE CONCAT('%', #{param.userName}, '%')
+        </if>
+        <!-- 用户类型 -->
+        <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userType)">
+            AND userTable.`user_type` = #{param.userType}
+        </if>
+        <!-- 状态 -->
+        <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.status)">
+            AND userTable.`status` = #{param.status}
+        </if>
+        <!-- 数据权限：锚点为创建人 -->
+        <choose>
+            <!-- 全量可见，不追加条件 -->
+            <when test="param.scope != null and param.scope.isAll()"/>
+            <!-- 仅本人创建的数据可见 -->
+            <when test="param.scope != null and param.scope.isSelf()">
+                AND userTable.`create_user_id` = #{param.scope.ownerId}
+            </when>
+            <!-- 无可见数据，范围缺失时同样拒绝返回 -->
+            <otherwise>
+                AND 1 = 0
+            </otherwise>
+        </choose>
+    </sql>
+
     <!-- 查询条件 -->
     <sql id="selectCondition">
         <where>
-            userTable.`is_deleted` = 0
-            <!-- 用户ID列表 -->
-            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.idList)">
-                AND userTable.`id` IN
-                <foreach item="item" collection="param.idList" open="(" separator="," close=")">
+            <include refid="baseUserCondition"/>
+        </where>
+    </sql>
+
+    <!-- 用户账号查询条件 -->
+    <sql id="userAccountCondition">
+        <where>
+            <include refid="baseUserCondition"/>
+            <!-- 用户编号列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.userNoList)">
+                AND userTable.`user_no` IN
+                <foreach item="item" collection="param.userNoList" open="(" separator="," close=")">
                     #{item}
                 </foreach>
             </if>
-            <!-- 关联人员ID -->
-            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.personId)">
-                AND userTable.`person_id` = #{param.personId}
+            <!-- 账号查询条件 -->
+            <if test="param.account != null">
+                AND EXISTS (
+                    SELECT 1
+                    FROM bds_account accountTable
+                    WHERE accountTable.`user_id` = userTable.`id`
+                      AND accountTable.`is_deleted` = 0
+                    <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.account.accountIdList)">
+                        AND accountTable.`id` IN
+                        <foreach item="item" collection="param.account.accountIdList" open="(" separator="," close=")">
+                            #{item}
+                        </foreach>
+                    </if>
+                    <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.account.channelList)">
+                        AND accountTable.`channel` IN
+                        <foreach item="item" collection="param.account.channelList" open="(" separator="," close=")">
+                            #{item}
+                        </foreach>
+                    </if>
+                    <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.account.status)">
+                        AND accountTable.`status` = #{param.account.status}
+                    </if>
+                )
             </if>
-            <!-- 用户编号 -->
-            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userNo)">
-                AND userTable.`user_no` LIKE CONCAT('%', #{param.userNo}, '%')
+            <!-- 人员查询条件 -->
+            <if test="param.person != null">
+                AND EXISTS (
+                    SELECT 1
+                    FROM bds_person personTable
+                    WHERE personTable.`id` = userTable.`person_id`
+                      AND personTable.`is_deleted` = 0
+                    <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.person.personIdList)">
+                        AND personTable.`id` IN
+                        <foreach item="item" collection="param.person.personIdList" open="(" separator="," close=")">
+                            #{item}
+                        </foreach>
+                    </if>
+                    <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.person.personNoList)">
+                        AND personTable.`person_no` IN
+                        <foreach item="item" collection="param.person.personNoList" open="(" separator="," close=")">
+                            #{item}
+                        </foreach>
+                    </if>
+                    <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.person.realName)">
+                        AND personTable.`real_name` LIKE CONCAT('%', #{param.person.realName}, '%')
+                    </if>
+                    <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.person.nickName)">
+                        AND personTable.`nick_name` LIKE CONCAT('%', #{param.person.nickName}, '%')
+                    </if>
+                    <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.person.gender)">
+                        AND personTable.`gender` = #{param.person.gender}
+                    </if>
+                    <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.person.phoneNumber)">
+                        AND personTable.`phone_number` LIKE CONCAT('%', #{param.person.phoneNumber}, '%')
+                    </if>
+                    <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.person.email)">
+                        AND personTable.`email` LIKE CONCAT('%', #{param.person.email}, '%')
+                    </if>
+                )
             </if>
-            <!-- 用户名 -->
-            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userName)">
-                AND userTable.`user_name` LIKE CONCAT('%', #{param.userName}, '%')
+            <!-- 用户认证查询条件 -->
+            <if test="param.userAuth != null">
+                AND EXISTS (
+                    SELECT 1
+                    FROM bds_user_auth userAuthTable
+                    WHERE userAuthTable.`user_id` = userTable.`id`
+                    <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userAuth.authType)">
+                        AND userAuthTable.`auth_type` = #{param.userAuth.authType}
+                    </if>
+                    <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.userAuth.authKeyList)">
+                        AND userAuthTable.`auth_key` IN
+                        <foreach item="item" collection="param.userAuth.authKeyList" open="(" separator="," close=")">
+                            #{item}
+                        </foreach>
+                    </if>
+                    <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userAuth.status)">
+                        AND userAuthTable.`status` = #{param.userAuth.status}
+                    </if>
+                )
             </if>
-            <!-- 用户类型 -->
-            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userType)">
-                AND userTable.`user_type` = #{param.userType}
+            <!-- 账号角色查询条件 -->
+            <if test="param.accountRole != null">
+                AND EXISTS (
+                    SELECT 1
+                    FROM bds_account_role accountRoleTable
+                    INNER JOIN bds_account roleAccountTable
+                        ON roleAccountTable.`id` = accountRoleTable.`account_id`
+                            AND roleAccountTable.`is_deleted` = 0
+                    <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.accountRole.roleCategoryList)">
+                        INNER JOIN bds_role roleTable
+                            ON roleTable.`id` = accountRoleTable.`role_id`
+                                AND roleTable.`is_deleted` = 0
+                    </if>
+                    WHERE roleAccountTable.`user_id` = userTable.`id`
+                    <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.accountRole.roleIdList)">
+                        AND accountRoleTable.`role_id` IN
+                        <foreach item="item" collection="param.accountRole.roleIdList" open="(" separator="," close=")">
+                            #{item}
+                        </foreach>
+                    </if>
+                    <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(param.accountRole.roleCategoryList)">
+                        AND roleTable.`role_type` IN
+                        <foreach item="item" collection="param.accountRole.roleCategoryList" open="(" separator="," close=")">
+                            #{item}
+                        </foreach>
+                    </if>
+                    <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.accountRole.status)">
+                        AND accountRoleTable.`status` = #{param.accountRole.status}
+                    </if>
+                )
             </if>
-            <!-- 状态 -->
-            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.status)">
-                AND userTable.`status` = #{param.status}
-            </if>
-            <!-- 数据权限：锚点为创建人 -->
-            <choose>
-                <!-- 全量可见，不追加条件 -->
-                <when test="param.scope != null and param.scope.isAll()"/>
-                <!-- 仅本人创建的数据可见 -->
-                <when test="param.scope != null and param.scope.isSelf()">
-                    AND userTable.`create_user_id` = #{param.currentUserId}
-                </when>
-                <!-- 无可见数据，范围缺失时同样拒绝返回 -->
-                <otherwise>
-                    AND 1 = 0
-                </otherwise>
-            </choose>
         </where>
     </sql>
 
@@ -96,31 +228,49 @@
         <choose>
             <when test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(sortList)">
                 <trim prefix="ORDER BY ">
-                    <foreach item="item" collection="sortList" separator=",">
+                    <foreach item="item" collection="sortList">
                         <!-- 用户编号 -->
                         <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.user.enums.UserSortField@USER_NO">
-                            userTable.`user_no` ${item.direction}
+                            userTable.`user_no` ${item.direction},
                         </if>
                         <!-- 用户名 -->
                         <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.user.enums.UserSortField@USER_NAME">
-                            userTable.`user_name` ${item.direction}
+                            userTable.`user_name` ${item.direction},
                         </if>
                         <!-- 状态 -->
                         <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.user.enums.UserSortField@STATUS">
-                            userTable.`status` ${item.direction}
+                            userTable.`status` ${item.direction},
                         </if>
                         <!-- 最后登录时间 -->
                         <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.user.enums.UserSortField@LAST_LOGIN_TIME">
-                            userTable.`last_login_time` ${item.direction}
+                            userTable.`last_login_time` ${item.direction},
                         </if>
                         <!-- 创建时间 -->
                         <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.user.enums.UserSortField@CREATE_TIME">
-                            userTable.`create_time` ${item.direction}
+                            userTable.`create_time` ${item.direction},
                         </if>
                     </foreach>
-                    <trim prefix=",">
-                        userTable.`id`
-                    </trim>
+                    userTable.`id`
+                </trim>
+            </when>
+            <otherwise>
+                ORDER BY userTable.`id`
+            </otherwise>
+        </choose>
+    </sql>
+
+    <!-- 用户账号排序条件 -->
+    <sql id="userAccountOrderCondition">
+        <choose>
+            <when test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(sortList)">
+                <trim prefix="ORDER BY ">
+                    <foreach item="item" collection="sortList">
+                        <!-- 用户创建时间 -->
+                        <if test="item.field == @io.github.eduoneproject.eduone.query.kernel.repository.useraccount.enums.UserAccountSortField@USER_CREATE_TIME">
+                            userTable.`create_time` ${item.direction},
+                        </if>
+                    </foreach>
+                    userTable.`id`
                 </trim>
             </when>
             <otherwise>

@@ -1,19 +1,29 @@
 package io.github.eduoneproject.eduone.query.kernel.service.useraccount.impl;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import io.github.eduoneproject.eduone.common.domain.DataPage;
 import io.github.eduoneproject.eduone.query.common.converter.CommonConverter;
 import io.github.eduoneproject.eduone.query.kernel.repository.user.UserQueryRepository;
 import io.github.eduoneproject.eduone.query.kernel.repository.user.dto.UserDto;
 import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.UserAccountQueryRepository;
 import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.AccountDto;
 import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.UserAuthDto;
+import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.UserAccountRParam;
+import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.UserAccountSortParam;
 import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.UserAuthRParam;
+import io.github.eduoneproject.eduone.query.kernel.scope.ScopeInjector;
 import io.github.eduoneproject.eduone.query.kernel.service.user.assembler.UserAssembler;
 import io.github.eduoneproject.eduone.query.kernel.service.user.model.UserModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.UserAccountQueryService;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.assembler.AccountAssembler;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.assembler.UserAuthAssembler;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.converter.UserAccountConverter;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.AccountModel;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAccountModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAuthModel;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.param.UserAccountKParam;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.utils.UserAccountModelEnricher;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
@@ -34,6 +44,16 @@ import java.util.List;
 public class UserAccountQueryServiceImpl implements UserAccountQueryService {
     private final UserAccountQueryRepository userAccountQueryRepository;
     private final UserQueryRepository userQueryRepository;
+    private final ScopeInjector scopeInjector;
+    private final UserAccountModelEnricher userAccountModelEnricher;
+
+    @Override
+    public DataPage<UserAccountModel> pageUserAccount(DataPage<?> page, UserAccountKParam param, List<UserAccountSortParam> sortList) {
+        IPage<UserDto> convertPage = CommonConverter.convert2IPage(page);
+        UserAccountRParam rParam = scopeInjector.inject(UserAccountConverter.convert(param));
+        Page<UserDto> dtoPage = userQueryRepository.pageUserAccountList(convertPage, rParam, sortList);
+        return userAccountModelEnricher.assemblePage(dtoPage);
+    }
 
     @Override
     public UserAuthModel getUniqueUserAuthInfo(String authKey) {

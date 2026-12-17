@@ -1,0 +1,11 @@
+extend type Query {
+    """
+    分页查询用户账号
+
+    @param page 分页参数
+    @param request 查询参数
+    @param sortList 排序参数
+    @return 用户账号列表
+    """
+    pageUserAccount(page: PageRequest, request: UserAccountRequest, sortList: [UserAccountSortRequest]): UserAccountResponseDataPage @page(for: "UserAccountResponse")
+}

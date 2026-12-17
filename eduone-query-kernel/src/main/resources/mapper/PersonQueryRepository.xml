@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.eduoneproject.eduone.query.kernel.repository.person.PersonQueryRepository">
+    <!-- 查询人员列表 -->
+    <select id="listPerson"
+            parameterType="io.github.eduoneproject.eduone.query.kernel.repository.person.param.PersonRParam"
+            resultType="io.github.eduoneproject.eduone.query.kernel.repository.person.dto.PersonDto">
+        SELECT person.`id`             AS 'id',
+               person.`person_no`      AS 'personNo',
+               person.`real_name`      AS 'realName',
+               person.`nick_name`      AS 'nickName',
+               person.`id_card_type`   AS 'idCardType',
+               person.`id_card`        AS 'idCard',
+               person.`gender`         AS 'gender',
+               person.`phone_number`   AS 'phoneNumber',
+               person.`email`          AS 'email',
+               person.`remark`         AS 'remark',
+               person.`create_user_id` AS 'createUserId',
+               person.`create_time`    AS 'createTime',
+               person.`update_user_id` AS 'updateUserId',
+               person.`update_time`    AS 'updateTime'
+        FROM bds_person person
+        <where>
+            person.`is_deleted` = 0
+            <!-- 人员ID列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(personIdList)">
+                AND person.`id` IN
+                <foreach item="item" collection="personIdList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <!-- 人员编号列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(personNoList)">
+                AND person.`person_no` IN
+                <foreach item="item" collection="personNoList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <!-- 真实姓名 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(realName)">
+                AND person.`real_name` LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <!-- 昵称 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(nickName)">
+                AND person.`nick_name` LIKE CONCAT('%', #{nickName}, '%')
+            </if>
+            <!-- 性别 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(gender)">
+                AND person.`gender` = #{gender}
+            </if>
+            <!-- 手机号 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(phoneNumber)">
+                AND person.`phone_number` LIKE CONCAT('%', #{phoneNumber}, '%')
+            </if>
+            <!-- 邮箱 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(email)">
+                AND person.`email` LIKE CONCAT('%', #{email}, '%')
+            </if>
+        </where>
+    </select>
+</mapper>

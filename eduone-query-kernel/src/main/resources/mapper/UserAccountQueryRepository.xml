@@ -33,9 +33,51 @@
             <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(authKey)">
                 AND userAuth.`auth_key` = #{authKey}
             </if>
+            <!-- 认证标识列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(authKeyList)">
+                AND userAuth.`auth_key` IN
+                <foreach item="item" collection="authKeyList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
             <!-- 状态 -->
             <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(status)">
                 AND userAuth.`status` = #{status}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据条件查询账户信息 -->
+    <select id="listAccount"
+            parameterType="io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.AccountRParam"
+            resultType="io.github.eduoneproject.eduone.query.kernel.repository.useraccount.dto.AccountDto">
+        <include refid="selectAccountSQL"/>
+        <where>
+            account.`is_deleted` = 0
+            <!-- 账号ID列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(accountIdList)">
+                AND account.`id` IN
+                <foreach item="item" collection="accountIdList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <!-- 关联用户ID列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(userIdList)">
+                AND account.`user_id` IN
+                <foreach item="item" collection="userIdList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <!-- 注册渠道列表 -->
+            <if test="@org.apache.commons.collections4.CollectionUtils@isNotEmpty(channelList)">
+                AND account.`channel` IN
+                <foreach item="item" collection="channelList" open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+            <!-- 状态 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(status)">
+                AND account.`status` = #{status}
             </if>
         </where>
     </select>
