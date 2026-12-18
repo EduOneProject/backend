@@ -43,6 +43,8 @@ public class RolePO implements Serializable {
 
     /**
      * 角色类型
+     *
+     * @see io.github.eduoneproject.eduone.domain.api.role.consts.RoleType
      */
     @TableField("role_type")
     private String roleType;

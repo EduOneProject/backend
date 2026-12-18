@@ -29,6 +29,8 @@ public class RoleUpdatedEvent implements Serializable {
 
     /**
      * 角色类型
+     *
+     * @see io.github.eduoneproject.eduone.domain.api.role.consts.RoleType
      */
     private String roleType;
 
