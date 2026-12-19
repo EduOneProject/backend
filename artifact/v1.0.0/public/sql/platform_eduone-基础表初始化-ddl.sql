@@ -102,6 +102,35 @@ CREATE TABLE `token_entry`
     PRIMARY KEY (`processor_name`, `segment`)
 ) ENGINE = InnoDB COMMENT = '跟踪令牌条目';
 
+CREATE TABLE `bds_security_object`
+(
+    `id`             varchar(32) NOT NULL COMMENT '安全对象ID',
+    `type`           int           DEFAULT NULL COMMENT '安全对象类型',
+    `is_menu`        tinyint(1)    DEFAULT NULL COMMENT '是否是菜单',
+    `name`           varchar(1024) DEFAULT NULL COMMENT '名称',
+    `view_name`      varchar(1024) DEFAULT NULL COMMENT '显示名称',
+    `url_content`    varchar(500)  DEFAULT NULL COMMENT 'URL内容',
+    `desc`           varchar(300)  DEFAULT NULL COMMENT '描述',
+    `ext`            text COMMENT '扩展信息',
+    `parent_id`      varchar(32)   DEFAULT NULL COMMENT '父级对象',
+    `sort`           int           DEFAULT NULL COMMENT '排序',
+    `create_user_id` varchar(32)   DEFAULT NULL COMMENT '创建者用户ID',
+    `create_time`    datetime(3)   DEFAULT NULL COMMENT '创建时间',
+    PRIMARY KEY (`id`) USING BTREE
+) ENGINE = InnoDB COMMENT ='安全对象表';
+
+CREATE TABLE `bds_accessor_security_authorization`
+(
+    `id`             varchar(32) NOT NULL COMMENT '授权ID',
+    `sot_id`         varchar(32) NOT NULL COMMENT '安全对象ID',
+    `accessor_id`    varchar(32) NOT NULL COMMENT '访问者ID',
+    `accessor_type`  int         NOT NULL COMMENT '访问者类型',
+    `create_user_id` varchar(32) DEFAULT NULL COMMENT '授权人ID',
+    `create_time`    datetime    DEFAULT NULL COMMENT '授权时间',
+    `is_available`   tinyint(1)  DEFAULT NULL COMMENT '是否可用',
+    PRIMARY KEY (`id`)
+) ENGINE = InnoDB COMMENT ='安全对象授权信息';
+
 CREATE TABLE `dd_region_tree`
 (
     `id`          varchar(32)  NOT NULL COMMENT '主键ID',
