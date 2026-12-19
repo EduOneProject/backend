@@ -4,14 +4,14 @@ extend type Mutation {
 
     @return 是否登出成功
     """
-    logout: BooleanBusinessResponse @commonBusinessResponse(for: "Boolean")
+    logout: Boolean
     """
     撤销用户访问令牌
 
     @param userId 用户ID
     @return 是否撤销成功
     """
-    revokeUserAccessToken(userId: String): BooleanBusinessResponse @commonBusinessResponse(for: "Boolean")
+    revokeUserAccessToken(userId: String): Boolean
     """
     轮换访问令牌
 

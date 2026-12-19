@@ -9,6 +9,7 @@ import io.github.eduoneproject.eduone.common.consts.CommonExceptionCode;
 import io.github.eduoneproject.eduone.common.domain.context.ServiceContext;
 import io.github.eduoneproject.eduone.common.domain.context.ServiceContextLocal;
 import io.github.eduoneproject.eduone.common.domain.context.UserIdentity;
+import io.github.eduoneproject.eduone.common.exception.BasicRuntimeException;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.graphql.data.method.annotation.Argument;
@@ -60,16 +61,16 @@ public class AuthMutationResolver {
      * @return 是否登出成功
      */
     @MutationMapping
-    public CommonBusinessResponse<Boolean> logout() {
+    public Boolean logout() {
         String sessionId = Optional.ofNullable(ServiceContextLocal.getServiceContext())
                 .map(ServiceContext::getUserIdentity)
                 .map(UserIdentity::getSessionId)
                 .orElse(null);
         if (StringUtils.isBlank(sessionId)) {
-            return CommonBusinessResponse.success(false);
+            return false;
         }
         authAppService.logout(sessionId);
-        return CommonBusinessResponse.success(true);
+        return true;
     }
 
     /**
@@ -79,11 +80,11 @@ public class AuthMutationResolver {
      * @return 是否撤销成功
      */
     @MutationMapping
-    public CommonBusinessResponse<Boolean> revokeUserAccessToken(@Argument String userId) {
+    public Boolean revokeUserAccessToken(@Argument String userId) {
         if (StringUtils.isBlank(userId)) {
-            return CommonBusinessResponse.failure(CommonExceptionCode.PARAM_REQUIRED, "用户ID不能为空");
+            throw new BasicRuntimeException("用户ID不能为空");
         }
         authAppService.revokeUserAccessToken(userId);
-        return CommonBusinessResponse.success(true);
+        return true;
     }
 }
