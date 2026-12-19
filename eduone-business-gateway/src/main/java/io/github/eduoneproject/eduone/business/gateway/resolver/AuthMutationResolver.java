@@ -71,4 +71,19 @@ public class AuthMutationResolver {
         authAppService.logout(sessionId);
         return CommonBusinessResponse.success(true);
     }
+
+    /**
+     * 撤销用户访问令牌
+     *
+     * @param userId 用户ID
+     * @return 是否撤销成功
+     */
+    @MutationMapping
+    public CommonBusinessResponse<Boolean> revokeUserAccessToken(@Argument String userId) {
+        if (StringUtils.isBlank(userId)) {
+            return CommonBusinessResponse.failure(CommonExceptionCode.PARAM_REQUIRED, "用户ID不能为空");
+        }
+        authAppService.revokeUserAccessToken(userId);
+        return CommonBusinessResponse.success(true);
+    }
 }

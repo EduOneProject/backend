@@ -114,4 +114,12 @@ public class AuthAppServiceImpl implements AuthAppService {
         command.setRevokeTime(OffsetDateTime.now());
         commandGateway.sendAndWait(command);
     }
+
+    @Override
+    public void revokeUserAccessToken(String userId) {
+        if (StringUtils.isBlank(userId)) {
+            return;
+        }
+        tokenService.revokeUserAccessTokens(userId);
+    }
 }

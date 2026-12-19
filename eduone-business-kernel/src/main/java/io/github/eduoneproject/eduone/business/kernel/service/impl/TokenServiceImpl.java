@@ -4,6 +4,7 @@ import io.github.eduoneproject.eduone.business.common.config.ExpirationConfig;
 import io.github.eduoneproject.eduone.business.kernel.repository.AuthRefreshTokenRepository;
 import io.github.eduoneproject.eduone.business.kernel.repository.model.AuthRefreshTokenModel;
 import io.github.eduoneproject.eduone.business.kernel.repository.param.UpsertAuthRefreshTokenParam;
+import io.github.eduoneproject.eduone.business.kernel.service.AccessTokenBlacklistService;
 import io.github.eduoneproject.eduone.business.kernel.service.TokenService;
 import io.github.eduoneproject.eduone.business.kernel.service.model.AccessTokenJwtPayload;
 import io.github.eduoneproject.eduone.business.kernel.service.model.RefreshToken;
@@ -30,7 +31,9 @@ import javax.crypto.SecretKey;
 import java.io.Serializable;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.util.Date;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -50,6 +53,7 @@ public class TokenServiceImpl implements TokenService {
     private final SecretKey accessTokenSecretKey;
     private final ExpirationConfig expirationConfig;
     private final AuthRefreshTokenRepository authRefreshTokenRepository;
+    private final AccessTokenBlacklistService accessTokenBlacklistService;
     private final TransactionHelper transactionHelper;
 
     @Override
@@ -153,6 +157,25 @@ public class TokenServiceImpl implements TokenService {
         if (StringUtils.isBlank(accessToken)) {
             return null;
         }
+        AccessTokenJwtPayload payload = parseAccessTokenPayload(accessToken);
+        if (accessTokenBlacklistService.isBlacklisted(payload)) {
+            log.warn("访问令牌已失效，tokenId={}, sessionId={}, userId={}",
+                    payload.getTokenId(),
+                    payload.getSessionId(),
+                    payload.getUserId()
+            );
+            throw BasicRuntimeException.unauthorized();
+        }
+        return payload;
+    }
+
+    /**
+     * 解析访问令牌载荷，不校验黑名单
+     *
+     * @param accessToken 访问令牌
+     * @return 令牌载荷
+     */
+    private AccessTokenJwtPayload parseAccessTokenPayload(String accessToken) {
         try {
             Claims claims = Jwts.parser()
                     .verifyWith(accessTokenSecretKey)
@@ -160,9 +183,11 @@ public class TokenServiceImpl implements TokenService {
                     .parseSignedClaims(accessToken)
                     .getPayload();
             AccessTokenJwtPayload payload = new AccessTokenJwtPayload();
+            payload.setTokenId(claims.getId());
             payload.setSessionId(claims.get(CLAIMS_KEY_SESSION_ID, String.class));
             payload.setAccountId(claims.get(CLAIMS_KEY_ACCOUNT_ID, String.class));
             payload.setUserId(claims.get(CLAIMS_KEY_USER_ID, String.class));
+            payload.setExpirationTime(toOffsetDateTime(claims.getExpiration()));
             return payload;
         } catch (ExpiredJwtException e) {
             throw BasicRuntimeException.unauthorized();
@@ -170,6 +195,19 @@ public class TokenServiceImpl implements TokenService {
             log.error("解析访问令牌时出错", e);
             throw BasicRuntimeException.unauthorized();
         }
+    }
+
+    /**
+     * 将日期转换为偏移日期时间
+     *
+     * @param date 日期
+     * @return 偏移日期时间
+     */
+    private OffsetDateTime toOffsetDateTime(Date date) {
+        if (date == null) {
+            return null;
+        }
+        return OffsetDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
     }
 
     @Override
@@ -315,6 +353,41 @@ public class TokenServiceImpl implements TokenService {
             return;
         }
         authRefreshTokenRepository.updateRevokedForUnusedTokenBySessionId(sessionId, true, OffsetDateTime.now());
+        accessTokenBlacklistService.blacklistSession(sessionId);
+    }
+
+    @Override
+    public void revokeAccessToken(String accessToken) {
+        if (StringUtils.isBlank(accessToken)) {
+            return;
+        }
+        AccessTokenJwtPayload payload;
+        try {
+            payload = parseAccessTokenPayload(accessToken);
+        } catch (BasicRuntimeException e) {
+            log.debug("撤销访问令牌时解析失败，无需加入黑名单，message={}", e.getMessage());
+            return;
+        }
+        accessTokenBlacklistService.blacklistToken(payload);
+    }
+
+    @Override
+    public void revokeUserAccessTokens(String userId) {
+        if (StringUtils.isBlank(userId)) {
+            return;
+        }
+        OffsetDateTime currentTime = OffsetDateTime.now();
+        // 撤销该用户所有会话下的访问令牌，并吊销未使用的刷新令牌，防止通过刷新令牌重新获取访问令牌
+        List<String> sessionIds = authRefreshTokenRepository.listActiveSessionIdsByUserId(userId, currentTime);
+        for (String sessionId : sessionIds) {
+            accessTokenBlacklistService.blacklistSession(sessionId);
+        }
+        int revokedRefreshTokenCount = authRefreshTokenRepository.updateRevokedForUnusedTokenByUserId(userId, true, currentTime);
+        log.info("用户访问令牌已撤销，userId={}, sessionCount={}, revokedRefreshTokenCount={}",
+                userId,
+                sessionIds.size(),
+                revokedRefreshTokenCount
+        );
     }
 
     /**

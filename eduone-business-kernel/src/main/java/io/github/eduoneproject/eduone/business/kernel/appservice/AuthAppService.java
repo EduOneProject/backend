@@ -32,4 +32,11 @@ public interface AuthAppService {
      * @param sessionId 会话ID
      */
     void logout(String sessionId);
+
+    /**
+     * 撤销用户访问令牌
+     *
+     * @param userId 用户ID
+     */
+    void revokeUserAccessToken(String userId);
 }

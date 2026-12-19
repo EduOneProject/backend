@@ -77,4 +77,18 @@ public interface TokenService {
      * @param sessionId 会话ID
      */
     void revokeSession(String sessionId);
+
+    /**
+     * 将访问令牌加入黑名单
+     *
+     * @param accessToken 访问令牌
+     */
+    void revokeAccessToken(String accessToken);
+
+    /**
+     * 撤销用户的所有访问令牌
+     *
+     * @param userId 用户ID
+     */
+    void revokeUserAccessTokens(String userId);
 }

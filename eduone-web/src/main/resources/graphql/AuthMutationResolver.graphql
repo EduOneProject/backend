@@ -6,6 +6,13 @@ extend type Mutation {
     """
     logout: BooleanBusinessResponse @commonBusinessResponse(for: "Boolean")
     """
+    撤销用户访问令牌
+
+    @param userId 用户ID
+    @return 是否撤销成功
+    """
+    revokeUserAccessToken(userId: String): BooleanBusinessResponse @commonBusinessResponse(for: "Boolean")
+    """
     轮换访问令牌
 
     @param refreshToken 刷新令牌

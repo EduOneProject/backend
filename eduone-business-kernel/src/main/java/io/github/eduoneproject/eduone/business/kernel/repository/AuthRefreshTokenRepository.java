@@ -4,6 +4,7 @@ import io.github.eduoneproject.eduone.business.kernel.repository.model.AuthRefre
 import io.github.eduoneproject.eduone.business.kernel.repository.param.UpsertAuthRefreshTokenParam;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 
 /**
  * 刷新令牌仓储层接口
@@ -65,4 +66,13 @@ public interface AuthRefreshTokenRepository {
      * @return 受影响的行数
      */
     int updateRevokedForUnusedTokenBySessionId(String sessionId, Boolean revoked, OffsetDateTime revokedTime);
+
+    /**
+     * 根据用户ID查询未过期的会话ID列表
+     *
+     * @param userId      用户ID
+     * @param currentTime 当前时间
+     * @return 会话ID列表
+     */
+    List<String> listActiveSessionIdsByUserId(String userId, OffsetDateTime currentTime);
 }

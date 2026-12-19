@@ -11,6 +11,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.time.OffsetDateTime;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 刷新令牌仓储层实现
@@ -103,6 +105,25 @@ public interface AuthRefreshTokenRepositoryImpl extends AuthRefreshTokenReposito
             updateWrapper.set(AuthRefreshTokenPO::getRevokedTime, revokedTime);
         }
         return update(updateWrapper);
+    }
+
+    @Override
+    default List<String> listActiveSessionIdsByUserId(String userId, OffsetDateTime currentTime) {
+        if (StringUtils.isBlank(userId)) {
+            return Collections.emptyList();
+        }
+        LambdaQueryWrapper<AuthRefreshTokenPO> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.select(AuthRefreshTokenPO::getSessionId);
+        queryWrapper.eq(AuthRefreshTokenPO::getUserId, userId);
+        if (currentTime != null) {
+            queryWrapper.gt(AuthRefreshTokenPO::getExpiresTime, currentTime);
+        }
+        queryWrapper.groupBy(AuthRefreshTokenPO::getSessionId);
+        return selectList(queryWrapper).stream()
+                .map(AuthRefreshTokenPO::getSessionId)
+                .filter(StringUtils::isNotBlank)
+                .distinct()
+                .toList();
     }
 
     private AuthRefreshTokenPO map(UpsertAuthRefreshTokenParam param) {
