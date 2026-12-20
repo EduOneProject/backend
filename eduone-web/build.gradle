@@ -14,7 +14,6 @@ dependencies {
     implementation(libs.springBootStarterWeb)
     implementation(libs.springBootStarterGraphql)
     implementation(libs.springBootStarterDataRedis)
-    implementation(libs.springBootStarterAspectj)
     implementation(libs.springBootStarterSecurity)
     implementation(libs.springBootStarterValidation)
     implementation(libs.springBootStarterActuator)

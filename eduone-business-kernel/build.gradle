@@ -26,6 +26,7 @@ dependencies {
     implementation(libs.mybatisPlusCore)
     implementation(libs.springTx)
     implementation(libs.flowableSpringBootStarter)
+    implementation(libs.springBootStarterAspectj)
 
     compileOnly(libs.jakartaServletApi)
     runtimeOnly(libs.jjwtImpl)

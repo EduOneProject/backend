@@ -1,4 +1,4 @@
-package io.github.eduoneproject.eduone.aspect;
+package io.github.eduoneproject.eduone.business.kernel.security.aspect;
 
 import io.github.eduoneproject.eduone.common.annotation.OptionalLogin;
 import io.github.eduoneproject.eduone.common.exception.BasicRuntimeException;
