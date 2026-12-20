@@ -25,6 +25,11 @@ public class ServiceContext implements Serializable {
     private HttpIdentity httpIdentity;
 
     /**
+     * graphql请求标识信息
+     */
+    private GraphqlRequestIdentity graphqlRequestIdentity;
+
+    /**
      * 判断上下文中是否有用户ID
      */
     public boolean hasUserId() {
