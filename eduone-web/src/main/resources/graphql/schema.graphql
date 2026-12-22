@@ -201,6 +201,16 @@ type RotateAccessTokenResponse @type(value: "io.github.eduoneproject.eduone.busi
     refreshToken: String
 }
 
+"""学员注册结果响应体"""
+type StudentRegisterResponse @type(value: "io.github.eduoneproject.eduone.business.gateway.response.StudentRegisterResponse") {
+    """人员ID"""
+    personId: String
+    """用户ID"""
+    userId: String
+    """账户ID"""
+    accountId: String
+}
+
 """用户账号信息响应"""
 type UserAccountResponse @type(value: "io.github.eduoneproject.eduone.query.gateway.response.useraccount.UserAccountResponse") {
     """账号信息"""
@@ -465,6 +475,32 @@ input RoleSortRequest @type(value: "io.github.eduoneproject.eduone.query.gateway
     field: RoleSortField
     """排序方向"""
     direction: OrderDirection
+}
+
+"""学员注册请求体"""
+input StudentRegisterRequest @type(value: "io.github.eduoneproject.eduone.business.gateway.request.StudentRegisterRequest") {
+    """
+    注册渠道
+
+    @see AccountChannel
+    """
+    registerChannel: String
+    """密码"""
+    authPassword: String
+    """
+    证件类型
+
+    @see IdCardType
+    """
+    idCardType: String
+    """证件号"""
+    idCard: String
+    """姓名"""
+    name: String
+    """性别"""
+    gender: String
+    """手机号"""
+    phone: String
 }
 
 """更新角色请求体"""

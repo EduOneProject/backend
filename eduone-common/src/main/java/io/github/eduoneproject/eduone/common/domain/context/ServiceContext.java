@@ -1,5 +1,6 @@
 package io.github.eduoneproject.eduone.common.domain.context;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.github.eduoneproject.eduone.common.util.SpringUtils;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
@@ -42,6 +43,7 @@ public class ServiceContext implements Serializable {
     /**
      * 获取用户ID
      */
+    @JsonIgnore
     public String getUserId() {
         if (hasUserId()) {
             return userIdentity.getUserId();

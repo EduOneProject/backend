@@ -1,0 +1,9 @@
+extend type Mutation {
+    """
+    学员注册
+
+    @param request 注册请求体
+    @return 注册结果
+    """
+    studentRegister(request: StudentRegisterRequest): StudentRegisterResponseBusinessResponse @commonBusinessResponse(for: "StudentRegisterResponse")
+}

@@ -20,4 +20,21 @@ public interface PersonQueryRepository {
      * @return 人员列表
      */
     List<PersonDto> listPerson(PersonRParam param);
+
+    /**
+     * 根据证件类型和证件号查询人员列表
+     *
+     * @param idCardType 证件类型
+     * @param idCard     证件号
+     * @return 人员列表
+     */
+    List<PersonDto> listPersonByIdCard(String idCardType, String idCard);
+
+    /**
+     * 根据手机号查询人员列表
+     *
+     * @param phoneNumber 手机号
+     * @return 人员列表
+     */
+    List<PersonDto> listPersonByPhoneNumber(String phoneNumber);
 }

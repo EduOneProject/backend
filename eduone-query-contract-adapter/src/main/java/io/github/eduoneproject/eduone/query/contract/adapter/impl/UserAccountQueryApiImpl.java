@@ -3,14 +3,17 @@ package io.github.eduoneproject.eduone.query.contract.adapter.impl;
 import io.github.eduoneproject.eduone.query.common.converter.CommonConverter;
 import io.github.eduoneproject.eduone.query.contract.UserAccountQueryApi;
 import io.github.eduoneproject.eduone.query.contract.adapter.assembler.AccountAdapterAssembler;
+import io.github.eduoneproject.eduone.query.contract.adapter.assembler.PersonAdapterAssembler;
 import io.github.eduoneproject.eduone.query.contract.adapter.assembler.UserAdapterAssembler;
 import io.github.eduoneproject.eduone.query.contract.adapter.assembler.UserAuthAdapterAssembler;
 import io.github.eduoneproject.eduone.query.contract.view.AccountView;
+import io.github.eduoneproject.eduone.query.contract.view.PersonView;
 import io.github.eduoneproject.eduone.query.contract.view.UserAuthView;
 import io.github.eduoneproject.eduone.query.contract.view.UserView;
 import io.github.eduoneproject.eduone.query.kernel.service.user.model.UserModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.UserAccountQueryService;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.AccountModel;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.PersonModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAuthModel;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -75,5 +78,23 @@ public class UserAccountQueryApiImpl implements UserAccountQueryApi {
         }
         UserModel model = userAccountQueryService.getUserInfo(userId);
         return UserAdapterAssembler.assemble(model);
+    }
+
+    @Override
+    public PersonView getUniquePersonInfoByIdCard(String idCardType, String idCard) {
+        if (StringUtils.isBlank(idCardType) || StringUtils.isBlank(idCard)) {
+            return null;
+        }
+        PersonModel model = userAccountQueryService.getUniquePersonInfoByIdCard(idCardType, idCard);
+        return PersonAdapterAssembler.assemble(model);
+    }
+
+    @Override
+    public PersonView getUniquePersonInfoByPhoneNumber(String phoneNumber) {
+        if (StringUtils.isBlank(phoneNumber)) {
+            return null;
+        }
+        PersonModel model = userAccountQueryService.getUniquePersonInfoByPhoneNumber(phoneNumber);
+        return PersonAdapterAssembler.assemble(model);
     }
 }

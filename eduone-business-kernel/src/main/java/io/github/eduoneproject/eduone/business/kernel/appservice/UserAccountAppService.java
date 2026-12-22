@@ -1,6 +1,7 @@
 package io.github.eduoneproject.eduone.business.kernel.appservice;
 
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.ApplyUserAccountDto;
+import io.github.eduoneproject.eduone.business.kernel.appservice.dto.ApplyUserAccountResultDto;
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.ChangePasswordDto;
 
 /**
@@ -13,8 +14,9 @@ public interface UserAccountAppService {
      * 申请用户账号
      *
      * @param dto 申请用户账号参数
+     * @return 申请用户账号结果
      */
-    void applyUserAccount(ApplyUserAccountDto dto);
+    ApplyUserAccountResultDto applyUserAccount(ApplyUserAccountDto dto);
 
     /**
      * 修改密码

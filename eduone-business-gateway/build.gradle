@@ -1,6 +1,7 @@
 description = "业务端网关模块"
 
 dependencies {
+    implementation(project(":eduone-domain-api"))
     implementation(project(":eduone-common"))
     implementation(project(":eduone-business-common"))
     implementation(project(":eduone-business-kernel"))

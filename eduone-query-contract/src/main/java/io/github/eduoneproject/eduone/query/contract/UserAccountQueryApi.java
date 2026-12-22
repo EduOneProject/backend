@@ -1,6 +1,7 @@
 package io.github.eduoneproject.eduone.query.contract;
 
 import io.github.eduoneproject.eduone.query.contract.view.AccountView;
+import io.github.eduoneproject.eduone.query.contract.view.PersonView;
 import io.github.eduoneproject.eduone.query.contract.view.UserAuthView;
 import io.github.eduoneproject.eduone.query.contract.view.UserView;
 
@@ -51,4 +52,21 @@ public interface UserAccountQueryApi {
      * @return 用户信息
      */
     UserView getUserInfoById(String userId);
+
+    /**
+     * 根据证件类型和证件号获取唯一人员信息
+     *
+     * @param idCardType 证件类型
+     * @param idCard     证件号
+     * @return 人员信息
+     */
+    PersonView getUniquePersonInfoByIdCard(String idCardType, String idCard);
+
+    /**
+     * 根据手机号获取唯一人员信息
+     *
+     * @param phoneNumber 手机号
+     * @return 人员信息
+     */
+    PersonView getUniquePersonInfoByPhoneNumber(String phoneNumber);
 }

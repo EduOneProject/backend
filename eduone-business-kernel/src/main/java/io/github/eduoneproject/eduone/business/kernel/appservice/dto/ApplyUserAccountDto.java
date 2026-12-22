@@ -1,6 +1,7 @@
 package io.github.eduoneproject.eduone.business.kernel.appservice.dto;
 
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.AccountInfoDto;
+import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.AccountRoleInfoDto;
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.PersonInfoDto;
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.UserAuthInfoDto;
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.UserInfoDto;
@@ -35,4 +36,9 @@ public class ApplyUserAccountDto implements Serializable {
      * 账号信息
      */
     private AccountInfoDto accountInfo;
+
+    /**
+     * 账号角色信息列表
+     */
+    private List<AccountRoleInfoDto> accountRoleInfoList;
 }

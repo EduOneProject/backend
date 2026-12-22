@@ -3,15 +3,10 @@ package io.github.eduoneproject.eduone.business.kernel.appservice.impl;
 import io.github.eduoneproject.eduone.business.common.consts.BusinessExceptionCode;
 import io.github.eduoneproject.eduone.business.kernel.appservice.UserAccountAppService;
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.ApplyUserAccountDto;
+import io.github.eduoneproject.eduone.business.kernel.appservice.dto.ApplyUserAccountResultDto;
 import io.github.eduoneproject.eduone.business.kernel.appservice.dto.ChangePasswordDto;
-import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.AccountInfoDto;
-import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.PersonInfoDto;
-import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.UserAuthInfoDto;
-import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.UserInfoDto;
-import io.github.eduoneproject.eduone.business.kernel.domain.account.command.CreateAccountCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.account.command.DeleteAccountCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.account.command.DisableAccountCommand;
-import io.github.eduoneproject.eduone.business.kernel.domain.account.command.EnableAccountCommand;
+import io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested.*;
+import io.github.eduoneproject.eduone.business.kernel.domain.account.command.*;
 import io.github.eduoneproject.eduone.business.kernel.domain.person.command.CreatePersonCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.person.command.DeletePersonCommand;
 import io.github.eduoneproject.eduone.business.kernel.domain.user.command.*;
@@ -51,25 +46,28 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
      * 申请用户账号
      *
      * @param dto 申请用户账号命令
+     * @return 申请用户账号结果
      */
     @Override
-    public void applyUserAccount(ApplyUserAccountDto dto) {
+    public ApplyUserAccountResultDto applyUserAccount(ApplyUserAccountDto dto) {
         validate(dto);
 
         PersonInfoDto personInfo = dto.getPersonInfo();
         UserInfoDto userInfo = dto.getUserInfo();
         AccountInfoDto accountInfo = dto.getAccountInfo();
         List<UserAuthInfoDto> userAuthInfoList = dto.getUserAuthInfoList() == null ? List.of() : dto.getUserAuthInfoList();
+        List<AccountRoleInfoDto> accountRoleInfoList = dto.getAccountRoleInfoList() == null ? List.of() : dto.getAccountRoleInfoList();
 
-        String personId = IdUtils.uuid();
-        String userId = IdUtils.uuid();
-        String accountId = IdUtils.uuid();
+        String personId = IdUtils.simpleUuid();
+        String userId = IdUtils.simpleUuid();
+        String accountId = IdUtils.simpleUuid();
         OffsetDateTime createTime = OffsetDateTime.now();
 
         boolean personCreated = false;
         boolean userCreated = false;
         boolean accountCreated = false;
         List<String> createdAuthIds = new ArrayList<>();
+        List<String> grantedRoleIdList = new ArrayList<>();
 
         try {
             commandGateway.sendAndWait(buildCreatePersonCommand(personId, personInfo, createTime));
@@ -88,12 +86,25 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
             commandGateway.sendAndWait(buildCreateAccountCommand(accountId, userId, accountInfo, createTime));
             accountCreated = true;
 
-            log.info("用户账号创建成功，personId={}, userId={}, accountId={}", personId, userId, accountId);
+            for (AccountRoleInfoDto accountRoleInfo : accountRoleInfoList) {
+                GrantAccountRoleCommand command = buildGrantAccountRoleCommand(accountId, accountRoleInfo, createTime);
+                commandGateway.sendAndWait(command);
+                grantedRoleIdList.add(accountRoleInfo.getRoleId());
+            }
+
+            log.info("用户账号创建成功，personId={}, userId={}, accountId={}, roleCount={}",
+                    personId, userId, accountId, grantedRoleIdList.size());
         } catch (Exception e) {
             log.error("用户账号创建失败，开始反向补偿，personId={}, userId={}, accountId={}", personId, userId, accountId, e);
-            compensate(accountId, accountCreated, createdAuthIds, userId, userCreated, personId, personCreated);
+            compensate(accountId, accountCreated, grantedRoleIdList, createdAuthIds, userId, userCreated, personId, personCreated);
             throw new BasicRuntimeException("用户账号创建失败", e);
         }
+
+        ApplyUserAccountResultDto result = new ApplyUserAccountResultDto();
+        result.setPersonId(personId);
+        result.setUserId(userId);
+        result.setAccountId(accountId);
+        return result;
     }
 
     /**
@@ -270,18 +281,33 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
             throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "证件类型不为空时，证件号不能为空");
         }
         List<UserAuthInfoDto> userAuthInfoList = command.getUserAuthInfoList();
-        if (userAuthInfoList == null) {
+        if (userAuthInfoList != null) {
+            Set<String> authKeys = new HashSet<>();
+            for (UserAuthInfoDto authInfo : userAuthInfoList) {
+                if (authInfo == null || StringUtils.isBlank(authInfo.getAuthKey())) {
+                    throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "认证标识不能为空");
+                }
+                if (!authKeys.add(authInfo.getAuthKey())) {
+                    throw new BasicRuntimeException(
+                            CommonExceptionCode.PARAM_INVALID.getCode(),
+                            "认证标识不能重复：" + authInfo.getAuthKey()
+                    );
+                }
+            }
+        }
+        List<AccountRoleInfoDto> accountRoleInfoList = command.getAccountRoleInfoList();
+        if (accountRoleInfoList == null) {
             return;
         }
-        Set<String> authKeys = new HashSet<>();
-        for (UserAuthInfoDto authInfo : userAuthInfoList) {
-            if (authInfo == null || StringUtils.isBlank(authInfo.getAuthKey())) {
-                throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "认证标识不能为空");
+        Set<String> roleIds = new HashSet<>();
+        for (AccountRoleInfoDto accountRoleInfo : accountRoleInfoList) {
+            if (accountRoleInfo == null || StringUtils.isBlank(accountRoleInfo.getRoleId())) {
+                throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "角色ID不能为空");
             }
-            if (!authKeys.add(authInfo.getAuthKey())) {
+            if (!roleIds.add(accountRoleInfo.getRoleId())) {
                 throw new BasicRuntimeException(
                         CommonExceptionCode.PARAM_INVALID.getCode(),
-                        "认证标识不能重复：" + authInfo.getAuthKey()
+                        "角色不能重复：" + accountRoleInfo.getRoleId()
                 );
             }
         }
@@ -308,11 +334,12 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
     }
 
     /**
-     * 反向补偿：账号 -> 用户认证 -> 用户 -> 人员
+     * 反向补偿：账号角色 -> 账号 -> 用户认证 -> 用户 -> 人员
      * <p>每个补偿命令单独执行，单个补偿失败不影响其余补偿</p>
      *
      * @param accountId      账号ID
      * @param accountCreated 账号是否已创建
+     * @param grantedRoleIds 已授予的角色ID列表
      * @param createdAuthIds 已创建的用户认证ID列表
      * @param userId         用户ID
      * @param userCreated    用户是否已创建
@@ -321,6 +348,7 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
      */
     private void compensate(
             String accountId, boolean accountCreated,
+            List<String> grantedRoleIds,
             List<String> createdAuthIds,
             String userId, boolean userCreated,
             String personId, boolean personCreated
@@ -328,6 +356,16 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
         OffsetDateTime compensateTime = OffsetDateTime.now();
 
         if (accountCreated) {
+            for (String roleId : grantedRoleIds) {
+                safeCompensate("账号角色：" + roleId, () -> {
+                    RevokeAccountRoleCommand command = new RevokeAccountRoleCommand();
+                    command.setId(accountId);
+                    command.setRoleId(roleId);
+                    command.setRevokeTime(compensateTime);
+                    commandGateway.sendAndWait(command);
+                });
+            }
+
             safeCompensate("账号", () -> {
                 DeleteAccountCommand command = new DeleteAccountCommand();
                 command.setId(accountId);
@@ -478,6 +516,27 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
         command.setStatus(accountInfo.getStatus());
         command.setExpireTime(accountInfo.getExpireTime());
         command.setCreateTime(createTime);
+        return command;
+    }
+
+    /**
+     * 构建授权账号角色命令
+     *
+     * @param accountId       账号ID
+     * @param accountRoleInfo 账号角色信息
+     * @param grantTime       授权时间
+     * @return 授权账号角色命令
+     */
+    private GrantAccountRoleCommand buildGrantAccountRoleCommand(
+            String accountId,
+            AccountRoleInfoDto accountRoleInfo,
+            OffsetDateTime grantTime
+    ) {
+        GrantAccountRoleCommand command = new GrantAccountRoleCommand();
+        command.setId(accountId);
+        command.setRoleId(accountRoleInfo.getRoleId());
+        command.setGrantTime(grantTime);
+        command.setExpireTime(accountRoleInfo.getExpireTime());
         return command;
     }
 }

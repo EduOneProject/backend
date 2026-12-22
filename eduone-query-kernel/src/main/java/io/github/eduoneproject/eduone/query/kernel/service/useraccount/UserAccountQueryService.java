@@ -4,6 +4,7 @@ import io.github.eduoneproject.eduone.common.domain.DataPage;
 import io.github.eduoneproject.eduone.query.kernel.repository.useraccount.param.UserAccountSortParam;
 import io.github.eduoneproject.eduone.query.kernel.service.user.model.UserModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.AccountModel;
+import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.PersonModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAccountModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.model.UserAuthModel;
 import io.github.eduoneproject.eduone.query.kernel.service.useraccount.param.UserAccountKParam;
@@ -65,4 +66,21 @@ public interface UserAccountQueryService {
      * @return 用户信息
      */
     UserModel getUserInfo(String userId);
+
+    /**
+     * 根据证件类型和证件号获取唯一人员信息
+     *
+     * @param idCardType 证件类型
+     * @param idCard     证件号
+     * @return 人员信息
+     */
+    PersonModel getUniquePersonInfoByIdCard(String idCardType, String idCard);
+
+    /**
+     * 根据手机号获取唯一人员信息
+     *
+     * @param phoneNumber 手机号
+     * @return 人员信息
+     */
+    PersonModel getUniquePersonInfoByPhoneNumber(String phoneNumber);
 }
