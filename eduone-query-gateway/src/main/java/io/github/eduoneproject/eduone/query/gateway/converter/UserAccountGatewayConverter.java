@@ -82,6 +82,7 @@ public class UserAccountGatewayConverter {
         UserAuthKParam param = new UserAuthKParam();
         param.setAuthType(request.getAuthType());
         param.setAuthKey(request.getAuthKey());
+        param.setAuthKeyType(request.getAuthKeyType());
         param.setStatus(request.getStatus());
         return param;
     }

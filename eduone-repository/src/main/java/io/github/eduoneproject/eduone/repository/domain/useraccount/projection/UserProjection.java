@@ -97,6 +97,7 @@ public class UserProjection {
         entity.setUserId(event.getUserId());
         entity.setAuthType(event.getAuthType());
         entity.setAuthKey(event.getAuthKey());
+        entity.setAuthKeyType(event.getAuthKeyType());
         entity.setAuthSecret(event.getAuthSecret());
         entity.setStatus(UserAuthStatus.Projection.of(event).getCode());
         entity.setExpireTime(event.getExpireTime());

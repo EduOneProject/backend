@@ -27,6 +27,11 @@ public class UserAuthKParam implements Serializable {
     private List<String> authKey;
 
     /**
+     * 认证标识类型
+     */
+    private String authKeyType;
+
+    /**
      * 状态
      */
     private String status;

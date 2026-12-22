@@ -1,5 +1,6 @@
 package io.github.eduoneproject.eduone.business.kernel.domain.user.command;
 
+import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthKeyType;
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthType;
 import lombok.AccessLevel;
 import lombok.Data;
@@ -40,6 +41,13 @@ public class CreateUserAuthCommand implements Serializable {
      * 认证标识
      */
     private String authKey;
+
+    /**
+     * 认证标识类型
+     *
+     * @see UserAuthKeyType
+     */
+    private String authKeyType;
 
     /**
      * 认证凭据

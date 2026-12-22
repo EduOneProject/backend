@@ -52,6 +52,13 @@ public class UserAuthAgg {
     private String authKey;
 
     /**
+     * 认证标识类型
+     *
+     * @see io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthKeyType
+     */
+    private String authKeyType;
+
+    /**
      * 认证凭据
      */
     private String authSecret;
@@ -93,6 +100,7 @@ public class UserAuthAgg {
         event.setUserId(command.getUserId());
         event.setAuthType(command.getAuthType());
         event.setAuthKey(command.getAuthKey());
+        event.setAuthKeyType(command.getAuthKeyType());
         event.setAuthSecret(command.getAuthSecret());
         event.setExpireTime(command.getExpireTime());
         event.setCreateTime(command.getCreateTime());
@@ -142,6 +150,7 @@ public class UserAuthAgg {
         this.userId = event.getUserId();
         this.authType = event.getAuthType();
         this.authKey = event.getAuthKey();
+        this.authKeyType = event.getAuthKeyType();
         this.authSecret = event.getAuthSecret();
         this.status = UserAuthStatus.Projection.of(event).getCode();
         this.expireTime = event.getExpireTime();

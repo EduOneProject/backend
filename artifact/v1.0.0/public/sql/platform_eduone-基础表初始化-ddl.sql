@@ -281,6 +281,7 @@ CREATE TABLE `bds_user_auth`
     `user_id`        varchar(32)  DEFAULT NULL COMMENT '用户ID',
     `auth_type`      varchar(32)  DEFAULT NULL COMMENT '认证类型',
     `auth_key`       varchar(128) DEFAULT NULL COMMENT '认证标识',
+    `auth_key_type`  varchar(100) DEFAULT NULL COMMENT '认证标识类型',
     `auth_secret`    varchar(255) DEFAULT NULL COMMENT '认证凭据',
     `last_auth_time` datetime(3)  DEFAULT NULL COMMENT '最后认证时间',
     `last_auth_ip`   varchar(64)  DEFAULT NULL COMMENT '最后认证IP',

@@ -99,6 +99,7 @@ public class UserAccountGatewayAssembler {
         UserAuthResponse response = new UserAuthResponse();
         response.setAuthType(model.getAuthType());
         response.setAuthKey(model.getAuthKey());
+        response.setAuthKeyType(model.getAuthKeyType());
         response.setLastAuthTime(model.getLastAuthTime());
         response.setLastAuthIp(model.getLastAuthIp());
         response.setStatus(model.getStatus());

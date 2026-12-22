@@ -18,6 +18,7 @@ public class UserAuthAdapterAssembler {
         view.setUserId(model.getUserId());
         view.setAuthType(model.getAuthType());
         view.setAuthKey(model.getAuthKey());
+        view.setAuthKeyType(model.getAuthKeyType());
         view.setAuthSecret(model.getAuthSecret());
         view.setLastAuthTime(model.getLastAuthTime());
         view.setLastAuthIp(model.getLastAuthIp());

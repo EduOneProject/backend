@@ -25,6 +25,13 @@ public class UserAuthRequest implements Serializable {
     private List<String> authKey;
 
     /**
+     * 认证标识类型
+     *
+     * @see io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthKeyType
+     */
+    private String authKeyType;
+
+    /**
      * 状态
      *
      * @see io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthStatus

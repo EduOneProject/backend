@@ -47,6 +47,12 @@ public class UserAuthPO implements Serializable {
     private String authKey;
 
     /**
+     * 认证标识类型
+     */
+    @TableField("auth_key_type")
+    private String authKeyType;
+
+    /**
      * 认证凭据
      */
     @TableField("auth_secret")

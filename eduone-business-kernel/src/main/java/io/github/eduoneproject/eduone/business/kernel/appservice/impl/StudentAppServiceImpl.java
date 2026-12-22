@@ -12,6 +12,7 @@ import io.github.eduoneproject.eduone.business.kernel.config.BusinessDefaultRole
 import io.github.eduoneproject.eduone.common.consts.CommonExceptionCode;
 import io.github.eduoneproject.eduone.common.exception.BasicRuntimeException;
 import io.github.eduoneproject.eduone.domain.api.account.consts.AccountStatus;
+import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthKeyType;
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthType;
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserStatus;
 import io.github.eduoneproject.eduone.query.contract.UserAccountQueryApi;
@@ -168,11 +169,11 @@ public class StudentAppServiceImpl implements StudentAppService {
         List<UserAuthInfoDto> userAuthInfoList = new ArrayList<>();
         // 证件号认证记录
         if (StringUtils.isNotBlank(dto.getIdCard())) {
-            userAuthInfoList.add(buildUserAuthInfo(dto.getIdCard(), encodedPassword));
+            userAuthInfoList.add(buildUserAuthInfo(dto.getIdCard(), UserAuthKeyType.ID_CARD.getCode(), encodedPassword));
         }
         // 手机号认证记录
         if (StringUtils.isNotBlank(dto.getPhone())) {
-            userAuthInfoList.add(buildUserAuthInfo(dto.getPhone(), encodedPassword));
+            userAuthInfoList.add(buildUserAuthInfo(dto.getPhone(), UserAuthKeyType.PHONE.getCode(), encodedPassword));
         }
 
         AccountRoleInfoDto accountRoleInfo = new AccountRoleInfoDto();
@@ -192,13 +193,15 @@ public class StudentAppServiceImpl implements StudentAppService {
      * 构建用户认证信息
      *
      * @param authKey         认证标识
+     * @param authKeyType     认证标识类型
      * @param encodedPassword 加密后的密码
      * @return 用户认证信息
      */
-    private UserAuthInfoDto buildUserAuthInfo(String authKey, String encodedPassword) {
+    private UserAuthInfoDto buildUserAuthInfo(String authKey, String authKeyType, String encodedPassword) {
         UserAuthInfoDto userAuthInfo = new UserAuthInfoDto();
         userAuthInfo.setAuthType(UserAuthType.PASSWORD.getCode());
         userAuthInfo.setAuthKey(authKey);
+        userAuthInfo.setAuthKeyType(authKeyType);
         userAuthInfo.setAuthSecret(encodedPassword);
         userAuthInfo.setExpireTime(businessDefaultExpireConfig.getUserAuth());
         return userAuthInfo;

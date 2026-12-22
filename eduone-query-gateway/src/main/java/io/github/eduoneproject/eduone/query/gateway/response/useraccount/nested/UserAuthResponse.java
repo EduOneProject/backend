@@ -25,6 +25,13 @@ public class UserAuthResponse implements Serializable {
     private String authKey;
 
     /**
+     * 认证标识类型
+     *
+     * @see io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthKeyType
+     */
+    private String authKeyType;
+
+    /**
      * 最后认证时间
      */
     private OffsetDateTime lastAuthTime;

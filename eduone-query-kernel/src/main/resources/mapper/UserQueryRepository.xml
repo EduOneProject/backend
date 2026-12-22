@@ -179,6 +179,9 @@
                             #{item}
                         </foreach>
                     </if>
+                    <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userAuth.authKeyType)">
+                        AND userAuthTable.`auth_key_type` = #{param.userAuth.authKeyType}
+                    </if>
                     <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(param.userAuth.status)">
                         AND userAuthTable.`status` = #{param.userAuth.status}
                     </if>

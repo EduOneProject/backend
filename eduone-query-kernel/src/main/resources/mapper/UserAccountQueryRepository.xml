@@ -9,6 +9,7 @@
                userAuth.`user_id`        AS 'userId',
                userAuth.`auth_type`      AS 'authType',
                userAuth.`auth_key`       AS 'authKey',
+               userAuth.`auth_key_type`  AS 'authKeyType',
                userAuth.`auth_secret`    AS 'authSecret',
                userAuth.`last_auth_time` AS 'lastAuthTime',
                userAuth.`last_auth_ip`   AS 'lastAuthIp',
@@ -39,6 +40,10 @@
                 <foreach item="item" collection="authKeyList" open="(" separator="," close=")">
                     #{item}
                 </foreach>
+            </if>
+            <!-- 认证标识类型 -->
+            <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(authKeyType)">
+                AND userAuth.`auth_key_type` = #{authKeyType}
             </if>
             <!-- 状态 -->
             <if test="@org.apache.commons.lang3.StringUtils@isNotBlank(status)">

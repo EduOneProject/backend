@@ -235,6 +235,12 @@ type UserAuthResponse @type(value: "io.github.eduoneproject.eduone.query.gateway
     authType: String
     """认证标识"""
     authKey: String
+    """
+    认证标识类型
+
+    @see UserAuthKeyType
+    """
+    authKeyType: String
     """最后认证时间"""
     lastAuthTime: DateTime
     """最后认证IP"""
@@ -554,6 +560,12 @@ input UserAuthRequest @type(value: "io.github.eduoneproject.eduone.query.gateway
     """认证标识"""
     authKey: [String]
     """
+    认证标识类型
+
+    @see UserAuthKeyType
+    """
+    authKeyType: String
+    """
     状态
 
     @see UserAuthStatus
@@ -677,6 +689,14 @@ enum RoleSortField @type(value: "io.github.eduoneproject.eduone.query.kernel.rep
 enum UserAccountSortField @type(value: "io.github.eduoneproject.eduone.query.kernel.repository.useraccount.enums.UserAccountSortField") {
     """用户创建时间"""
     USER_CREATE_TIME
+}
+
+"""用户认证标识类型"""
+enum UserAuthKeyType @type(value: "io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthKeyType") {
+    """手机号"""
+    PHONE
+    """证件号"""
+    ID_CARD
 }
 
 """用户认证信息状态"""

@@ -37,6 +37,11 @@ public class UserAuthModel implements Serializable {
     private String authKey;
 
     /**
+     * 认证标识类型
+     */
+    private String authKeyType;
+
+    /**
      * 认证凭据
      */
     private String authSecret;

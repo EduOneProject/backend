@@ -18,6 +18,7 @@ public class UserAuthAssembler {
         model.setUserId(dto.getUserId());
         model.setAuthType(dto.getAuthType());
         model.setAuthKey(dto.getAuthKey());
+        model.setAuthKeyType(dto.getAuthKeyType());
         model.setAuthSecret(dto.getAuthSecret());
         model.setLastAuthTime(dto.getLastAuthTime());
         model.setLastAuthIp(dto.getLastAuthIp());

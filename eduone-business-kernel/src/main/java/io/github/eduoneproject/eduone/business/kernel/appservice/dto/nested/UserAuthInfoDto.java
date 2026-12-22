@@ -1,5 +1,6 @@
 package io.github.eduoneproject.eduone.business.kernel.appservice.dto.nested;
 
+import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthKeyType;
 import io.github.eduoneproject.eduone.domain.api.user.consts.UserAuthType;
 import lombok.Data;
 
@@ -24,6 +25,13 @@ public class UserAuthInfoDto implements Serializable {
      * 认证标识
      */
     private String authKey;
+
+    /**
+     * 认证标识类型
+     *
+     * @see UserAuthKeyType
+     */
+    private String authKeyType;
 
     /**
      * 认证凭据

@@ -74,6 +74,7 @@ public class UserAccountConverter {
         UserAuthRParam rParam = new UserAuthRParam();
         rParam.setAuthType(kParam.getAuthType());
         rParam.setAuthKeyList(kParam.getAuthKey());
+        rParam.setAuthKeyType(kParam.getAuthKeyType());
         rParam.setStatus(kParam.getStatus());
         return rParam;
     }

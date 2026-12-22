@@ -287,6 +287,9 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
                 if (authInfo == null || StringUtils.isBlank(authInfo.getAuthKey())) {
                     throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "认证标识不能为空");
                 }
+                if (StringUtils.isBlank(authInfo.getAuthKeyType())) {
+                    throw new BasicRuntimeException(CommonExceptionCode.PARAM_REQUIRED.getCode(), "认证标识类型不能为空");
+                }
                 if (!authKeys.add(authInfo.getAuthKey())) {
                     throw new BasicRuntimeException(
                             CommonExceptionCode.PARAM_INVALID.getCode(),
@@ -488,6 +491,7 @@ public class UserAccountAppServiceImpl implements UserAccountAppService {
         command.setUserId(userId);
         command.setAuthType(authInfo.getAuthType());
         command.setAuthKey(authInfo.getAuthKey());
+        command.setAuthKeyType(authInfo.getAuthKeyType());
         command.setAuthSecret(authInfo.getAuthSecret());
         command.setExpireTime(authInfo.getExpireTime());
         command.setCreateTime(createTime);
