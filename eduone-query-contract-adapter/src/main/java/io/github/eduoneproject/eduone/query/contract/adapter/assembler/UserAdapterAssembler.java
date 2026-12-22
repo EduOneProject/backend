@@ -17,7 +17,6 @@ public class UserAdapterAssembler {
         view.setId(model.getId());
         view.setUserNo(model.getUserNo());
         view.setPersonId(model.getPersonId());
-        view.setUserType(model.getUserType());
         view.setUserName(model.getUserName());
         view.setAvatar(model.getAvatar());
         view.setStatus(model.getStatus());

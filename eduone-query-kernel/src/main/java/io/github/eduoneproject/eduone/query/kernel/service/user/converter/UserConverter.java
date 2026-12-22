@@ -18,7 +18,6 @@ public class UserConverter {
         rParam.setPersonId(kParam.getPersonId());
         rParam.setUserNo(kParam.getUserNo());
         rParam.setUserName(kParam.getUserName());
-        rParam.setUserType(kParam.getUserType());
         rParam.setStatus(kParam.getStatus());
         return rParam;
     }

@@ -33,11 +33,6 @@ public class UserView implements Serializable {
     private String personId;
 
     /**
-     * 用户类型
-     */
-    private String userType;
-
-    /**
      * 用户名
      */
     private String userName;

@@ -39,11 +39,6 @@ public class UserRParam extends ScopedParam {
     private String userName;
 
     /**
-     * 用户类型
-     */
-    private String userType;
-
-    /**
      * 状态
      */
     private String status;

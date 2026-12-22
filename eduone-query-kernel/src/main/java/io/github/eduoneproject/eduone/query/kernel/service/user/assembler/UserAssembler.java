@@ -17,7 +17,6 @@ public class UserAssembler {
         model.setId(dto.getId());
         model.setUserNo(dto.getUserNo());
         model.setPersonId(dto.getPersonId());
-        model.setUserType(dto.getUserType());
         model.setUserName(dto.getUserName());
         model.setAvatar(dto.getAvatar());
         model.setStatus(dto.getStatus());
