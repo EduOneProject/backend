@@ -213,7 +213,6 @@ CREATE TABLE `bds_user`
     `id`              varchar(32) NOT NULL COMMENT '用户ID',
     `user_no`         varchar(64)  DEFAULT NULL COMMENT '用户编号',
     `person_id`       varchar(32)  DEFAULT NULL COMMENT '关联人员ID',
-    `user_type`       varchar(100) DEFAULT NULL COMMENT '用户类型',
     `user_name`       varchar(64)  DEFAULT NULL COMMENT '用户名',
     `avatar`          varchar(255) DEFAULT NULL COMMENT '头像',
     `status`          varchar(100) DEFAULT NULL COMMENT '状态',
