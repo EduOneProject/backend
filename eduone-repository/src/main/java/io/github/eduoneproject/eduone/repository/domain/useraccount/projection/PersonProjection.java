@@ -5,8 +5,10 @@ import io.github.eduoneproject.eduone.domain.api.person.event.PersonDeletedEvent
 import io.github.eduoneproject.eduone.domain.api.person.event.PersonUpdatedEvent;
 import io.github.eduoneproject.eduone.repository.domain.useraccount.pojo.PersonPO;
 import io.github.eduoneproject.eduone.repository.domain.useraccount.repository.PersonRepository;
+import io.github.eduoneproject.eduone.repository.util.EventMessageUtils;
 import lombok.RequiredArgsConstructor;
 import org.axonframework.eventhandling.EventHandler;
+import org.axonframework.eventhandling.EventMessage;
 import org.springframework.stereotype.Component;
 
 /**
@@ -20,7 +22,8 @@ public class PersonProjection {
     private final PersonRepository personRepository;
 
     @EventHandler
-    public void on(PersonCreatedEvent event) {
+    public void on(PersonCreatedEvent event, EventMessage<?> eventMessage) {
+        String operatorUserId = EventMessageUtils.resolveOperatorUserId(eventMessage);
         PersonPO entity = new PersonPO();
         entity.setId(event.getId());
         entity.setPersonNo(event.getPersonNo());
@@ -33,13 +36,16 @@ public class PersonProjection {
         entity.setEmail(event.getEmail());
         entity.setRemark(event.getRemark());
         entity.setCreateTime(event.getCreateTime());
+        entity.setCreateUserId(operatorUserId);
         entity.setUpdateTime(event.getCreateTime());
+        entity.setUpdateUserId(operatorUserId);
         entity.setDeleted(false);
         personRepository.insert(entity);
     }
 
     @EventHandler
-    public void on(PersonUpdatedEvent event) {
+    public void on(PersonUpdatedEvent event, EventMessage<?> eventMessage) {
+        String operatorUserId = EventMessageUtils.resolveOperatorUserId(eventMessage);
         PersonPO entity = new PersonPO();
         entity.setId(event.getId());
         entity.setPersonNo(event.getPersonNo());
@@ -52,14 +58,18 @@ public class PersonProjection {
         entity.setEmail(event.getEmail());
         entity.setRemark(event.getRemark());
         entity.setUpdateTime(event.getUpdateTime());
+        entity.setUpdateUserId(operatorUserId);
         personRepository.updateById(entity);
     }
 
     @EventHandler
-    public void on(PersonDeletedEvent event) {
+    public void on(PersonDeletedEvent event, EventMessage<?> eventMessage) {
+        String operatorUserId = EventMessageUtils.resolveOperatorUserId(eventMessage);
         PersonPO entity = new PersonPO();
         entity.setId(event.getId());
         entity.setDeleted(true);
+        entity.setUpdateUserId(operatorUserId);
+        entity.setUpdateTime(event.getDeleteTime());
         personRepository.updateById(entity);
     }
 }

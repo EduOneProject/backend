@@ -18,6 +18,6 @@ public class EventMessageUtils {
      */
     public static String resolveOperatorUserId(EventMessage<?> eventMessage) {
         ServiceContext serviceContext = AxonMetaDataUtils.getServiceContext(eventMessage.getMetaData());
-        return serviceContext == null ? null : serviceContext.getUserId();
+        return serviceContext == null ? "-1" : serviceContext.getUserId();
     }
 }
